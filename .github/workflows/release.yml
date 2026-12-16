@@ -124,12 +124,13 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: |
           cargo cyclonedx --format json --override-filename sora-aura-sbom
-          $sbomSrc = if (Test-Path -LiteralPath "sora-aura-sbom.cdx.json") {
-            "sora-aura-sbom.cdx.json"
-          } else {
-            (Get-ChildItem -Path . -Recurse -Filter "*.cdx.json" | Select-Object -First 1).FullName
-          }
-          if ([string]::IsNullOrWhiteSpace($sbomSrc) -or -not (Test-Path -LiteralPath $sbomSrc)) {
+          $sbomSrc = @(
+            "sora-aura-sbom.json",
+            "sora-aura-sbom.cdx.json",
+            "crates\daemon\sora-aura-sbom.json",
+            "crates\ui\sora-aura-sbom.json"
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if ([string]::IsNullOrWhiteSpace($sbomSrc)) {
             throw "CycloneDX SBOM output file not found."
           }
           Copy-Item -LiteralPath $sbomSrc -Destination "dist\SoraAura-v${{ steps.version.outputs.value }}-sbom.cdx.json" -Force

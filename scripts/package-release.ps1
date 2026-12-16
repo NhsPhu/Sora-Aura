@@ -145,6 +145,11 @@ function Clean-LegacyAutostart {
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 if ([string]::IsNullOrWhiteSpace($OutDir)) {
     $OutDir = Join-Path $repoRoot "dist"
+} elseif (-not [System.IO.Path]::IsPathRooted($OutDir)) {
+    $OutDir = [System.IO.Path]::GetFullPath((Join-Path $repoRoot $OutDir))
+}
+if (-not [System.IO.Path]::IsPathRooted($TargetDir)) {
+    $TargetDir = [System.IO.Path]::GetFullPath((Join-Path $repoRoot $TargetDir))
 }
 $doDeploy = $Deploy.IsPresent -or $PSBoundParameters.ContainsKey("DeployDir")
 
