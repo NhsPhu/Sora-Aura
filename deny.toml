@@ -5,7 +5,11 @@ targets = ["x86_64-pc-windows-msvc"]
 
 [advisories]
 version = 2
-ignore = []
+ignore = [
+    # Informational unmaintained advisory (no security vulnerability); chrono is used across
+    # workspace time/calendar formatting and scheduled for migration to jiff/time post-v1.0.0.
+    "RUSTSEC-2026-0543",
+]
 
 [licenses]
 version = 2
@@ -19,10 +23,8 @@ allow = [
     "MPL-2.0",
     "Zlib",
     "Unicode-3.0",
-    "Unicode-DFS-2016",
     "BSL-1.0",
     "CC0-1.0",
-    "CDLA-Permissive-2.0",
     "Unlicense",
     "0BSD",
     "MIT-0",
