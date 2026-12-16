@@ -124,6 +124,10 @@ pub struct StudioApp {
     import_modal: ImportModalState,
     onboarding: OnboardingState,
 
+    startup_update_check_sent: bool,
+    last_update_check_was_auto: bool,
+    update_banner_dismissed: bool,
+
     toast: Option<ToastNotice>,
 }
 
@@ -268,6 +272,9 @@ impl StudioApp {
             widget_pkg_modal: WidgetPackageModalState::default(),
             import_modal: ImportModalState::default(),
             onboarding,
+            startup_update_check_sent: false,
+            last_update_check_was_auto: false,
+            update_banner_dismissed: false,
             toast: None,
         }
     }
@@ -508,6 +515,21 @@ impl StudioApp {
                         self.dwm_theme_synced_is_dark = None;
                     }
                     self.config.settings = settings;
+                    if !self.startup_update_check_sent && self.daemon_status.is_online() {
+                        self.startup_update_check_sent = true;
+                        if self.config.settings.auto_check_updates {
+                            let slug_raw = self.config.settings.update_repo_slug.trim().to_string();
+                            let normalized =
+                                normalize_repo_slug(&slug_raw).unwrap_or(slug_raw);
+                            if !normalized.is_empty() {
+                                self.last_update_check_was_auto = true;
+                                self.settings_ui.update_checking = true;
+                                self.ipc.send(IpcRequest::CheckForUpdates {
+                                    repo_slug: Some(normalized),
+                                });
+                            }
+                        }
+                    }
                 }
                 IpcEvent::Applied {
                     applied_monitors,
@@ -621,26 +643,40 @@ impl StudioApp {
                 }
                 IpcEvent::UpdateInfo(info) => {
                     self.settings_ui.update_checking = false;
+                    let was_auto = std::mem::take(&mut self.last_update_check_was_auto);
                     let t = UiText::for_lang(self.config.settings.ui_language);
                     match info.status {
                         UpdateCheckStatus::UpdateAvailable => {
                             let latest = info.latest_version.as_deref().unwrap_or("");
+                            self.update_banner_dismissed = false;
                             self.push_toast(
                                 format!("{}: v{latest}", t.set_update_available),
                                 false,
                             );
+                            self.settings_ui.update_result = Some(info);
                         }
                         UpdateCheckStatus::UpToDate => {
-                            self.push_toast(t.set_up_to_date, false);
+                            if !was_auto {
+                                self.push_toast(t.set_up_to_date, false);
+                            }
+                            self.settings_ui.update_result = Some(info);
                         }
                         UpdateCheckStatus::NotConfigured => {
-                            self.push_toast(t.set_update_not_configured, false);
+                            if !was_auto {
+                                self.push_toast(t.set_update_not_configured, false);
+                                self.settings_ui.update_result = Some(info);
+                            }
                         }
                         UpdateCheckStatus::Error => {
-                            self.push_toast(format!("{}: {}", t.set_update_error, info.message), true);
+                            if !was_auto {
+                                self.push_toast(
+                                    format!("{}: {}", t.set_update_error, info.message),
+                                    true,
+                                );
+                                self.settings_ui.update_result = Some(info);
+                            }
                         }
                     }
-                    self.settings_ui.update_result = Some(info);
                 }
                 IpcEvent::WidgetPackages(packages) => {
                     self.widgets_ui.installed_packages = packages;
@@ -1550,6 +1586,8 @@ impl StudioApp {
                 }
                 ViewAction::CheckForUpdates => {
                     let t = UiText::for_lang(self.config.settings.ui_language);
+                    self.last_update_check_was_auto = false;
+                    self.update_banner_dismissed = false;
                     let slug_raw = self.config.settings.update_repo_slug.trim().to_string();
                     let normalized = normalize_repo_slug(&slug_raw).unwrap_or(slug_raw.clone());
                     if normalized != self.config.settings.update_repo_slug {
@@ -2106,10 +2144,19 @@ impl StudioApp {
                 (NavSection::Settings, t.nav_settings, Icon::Settings),
             ];
 
+            let has_update_available = self
+                .settings_ui
+                .update_result
+                .as_ref()
+                .is_some_and(|r| r.status == UpdateCheckStatus::UpdateAvailable);
             for (sec, label, icon) in nav_items {
-                if nav_rail_item(ui, &p, studio, label, icon, self.nav == sec, layout.rail_compact)
-                    .clicked()
-                {
+                let resp =
+                    nav_rail_item(ui, &p, studio, label, icon, self.nav == sec, layout.rail_compact);
+                if sec == NavSection::Settings && has_update_available {
+                    let dot_center = pos2(resp.rect.right() - 10.0, resp.rect.top() + 10.0);
+                    ui.painter().circle_filled(dot_center, 3.5, p.accent_sky);
+                }
+                if resp.clicked() {
                     self.nav = sec;
                 }
             }
@@ -2713,6 +2760,62 @@ impl eframe::App for StudioApp {
                             .clicked()
                             {
                                 actions.push(ViewAction::ReloadDesktopAttachment);
+                            }
+                        });
+                    });
+                });
+        }
+
+        // 3b. Dismissible Update Available Banner (when a newer GitHub Release is detected)
+        if !self.update_banner_dismissed
+            && let Some(ref res) = self.settings_ui.update_result
+            && res.status == UpdateCheckStatus::UpdateAvailable
+        {
+            let latest = res.latest_version.as_deref().unwrap_or("new").to_string();
+            let release_url = res.html_url.clone();
+            Panel::top("update_available_banner")
+                .exact_size(36.0)
+                .resizable(false)
+                .frame(
+                    Frame::new()
+                        .fill(p.accent_subtle)
+                        .stroke(Stroke::new(self.studio.hairline(), p.accent_sky))
+                        .inner_margin(Margin::symmetric(12, 4)),
+                )
+                .show(ui, |ui| {
+                    ui.horizontal_centered(|ui| {
+                        let ic_rect = ui.allocate_exact_size(vec2(14.0, 14.0), Sense::hover()).0;
+                        paint_icon(ui.painter(), ic_rect, Icon::Download, p.accent_sky);
+                        ui.label(
+                            RichText::new(format!(
+                                "{} — v{latest} (v{APP_VERSION})",
+                                t.banner_update_available
+                            ))
+                            .size(12.5)
+                            .strong()
+                            .color(p.on_accent_subtle),
+                        );
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ghost_button(ui, &p, &self.studio, t.btn_dismiss, None, 26.0)
+                                .accessible_name(t.btn_dismiss)
+                                .clicked()
+                            {
+                                self.update_banner_dismissed = true;
+                            }
+                            if primary_button(
+                                ui,
+                                &p,
+                                &self.studio,
+                                t.set_open_release_page,
+                                Some(Icon::ExternalLink),
+                            )
+                            .clicked()
+                            {
+                                if let Some(url) = release_url {
+                                    actions.push(ViewAction::OpenUrl(url));
+                                } else {
+                                    self.nav = NavSection::Settings;
+                                }
                             }
                         });
                     });

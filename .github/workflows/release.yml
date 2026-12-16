@@ -34,6 +34,9 @@ jobs:
 
       - name: Install Rust toolchain (from rust-toolchain.toml)
         uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+          components: clippy, rustfmt
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
@@ -81,12 +84,15 @@ jobs:
             -OutDir "dist"
 
       - name: Optional Authenticode signing (Azure Trusted Signing / PFX when secrets configured)
-        if: ${{ secrets.AUTHENTICODE_PFX_BASE64 != '' }}
         env:
           PFX_B64: ${{ secrets.AUTHENTICODE_PFX_BASE64 }}
           PFX_PASS: ${{ secrets.AUTHENTICODE_PFX_PASSWORD }}
           TSA_URL: ${{ secrets.AUTHENTICODE_TSA_URL || 'http://timestamp.digicert.com' }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:PFX_B64)) {
+            Write-Host "AUTHENTICODE_PFX_BASE64 not configured; skipping Authenticode signing."
+            return
+          }
           $ver = "${{ steps.version.outputs.value }}"
           $pfxPath = Join-Path $env:RUNNER_TEMP "cert.pfx"
           [System.IO.File]::WriteAllBytes($pfxPath, [System.Convert]::FromBase64String($env:PFX_B64))
@@ -116,7 +122,15 @@ jobs:
         run: |
           cargo install cargo-cyclonedx --locked
           cargo cyclonedx --format json --override-filename sora-aura-sbom
-          Copy-Item -LiteralPath "sora-aura-sbom.cdx.json" -Destination "dist\SoraAura-v${{ steps.version.outputs.value }}-sbom.cdx.json" -Force
+          $sbomSrc = if (Test-Path -LiteralPath "sora-aura-sbom.cdx.json") {
+            "sora-aura-sbom.cdx.json"
+          } else {
+            (Get-ChildItem -Path . -Recurse -Filter "*.cdx.json" | Select-Object -First 1).FullName
+          }
+          if ([string]::IsNullOrWhiteSpace($sbomSrc) -or -not (Test-Path -LiteralPath $sbomSrc)) {
+            throw "CycloneDX SBOM output file not found."
+          }
+          Copy-Item -LiteralPath $sbomSrc -Destination "dist\SoraAura-v${{ steps.version.outputs.value }}-sbom.cdx.json" -Force
 
       - name: Generate Build Provenance Attestation
         uses: actions/attest-build-provenance@v2

@@ -244,7 +244,36 @@ pub fn show_settings_view(
 
                     hairline_divider(ui, p);
 
-                    // Configurable GitHub repository slug + Opt-In Check for Updates CTA
+                    // Auto-check updates on launch toggle (default ON)
+                    ui.horizontal(|ui| {
+                        ui.vertical(|ui| {
+                            ui.label(
+                                RichText::new(t.set_auto_check_updates_title)
+                                    .size(13.0)
+                                    .strong()
+                                    .color(p.text),
+                            );
+                            ui.label(
+                                RichText::new(t.set_auto_check_updates_desc)
+                                    .size(12.0)
+                                    .color(p.text_muted),
+                            );
+                        });
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if toggle_switch(
+                                ui,
+                                p,
+                                &mut settings.auto_check_updates,
+                                "Toggle: Auto-check updates on launch",
+                            )
+                            .changed()
+                            {
+                                settings_changed = true;
+                            }
+                        });
+                    });
+
+                    // Configurable GitHub repository slug + Check for Updates CTA
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 8.0;
                         ui.label(
@@ -287,9 +316,13 @@ pub fn show_settings_view(
                     });
 
                     ui.label(
-                        RichText::new(t.set_update_opt_in_note)
-                            .size(11.5)
-                            .color(p.text_muted),
+                        RichText::new(if settings.auto_check_updates {
+                            t.set_update_auto_note
+                        } else {
+                            t.set_update_opt_in_note
+                        })
+                        .size(11.5)
+                        .color(p.text_muted),
                     );
 
                     // Live Update Status Banner

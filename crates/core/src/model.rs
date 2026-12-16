@@ -980,6 +980,10 @@ fn default_update_repo_slug() -> String {
     DEFAULT_UPDATE_REPO_SLUG.to_string()
 }
 
+const fn default_auto_check_updates() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppSettings {
@@ -992,6 +996,8 @@ pub struct AppSettings {
     pub ui_language: UiLanguage,
     #[serde(default = "default_update_repo_slug")]
     pub update_repo_slug: String,
+    #[serde(default = "default_auto_check_updates")]
+    pub auto_check_updates: bool,
     pub gpu_preference: GpuPreference,
     pub hdr_opt_in: bool,
     pub sync_windows_accent: bool,
@@ -1020,6 +1026,7 @@ impl Default for AppSettings {
             ui_theme: ThemeMode::Dark,
             ui_language: UiLanguage::Vietnamese,
             update_repo_slug: default_update_repo_slug(),
+            auto_check_updates: true,
             gpu_preference: GpuPreference::AutoLowPower,
             hdr_opt_in: false,
             sync_windows_accent: false,
@@ -3677,17 +3684,20 @@ mod tests {
         assert!(parsed.settings.autostart_enabled);
         assert_eq!(parsed.settings.ui_language, UiLanguage::Vietnamese);
         assert_eq!(parsed.settings.update_repo_slug, DEFAULT_UPDATE_REPO_SLUG);
+        assert!(parsed.settings.auto_check_updates);
         assert!(!parsed.settings.taskbar.experimental_tap_enabled);
         assert!(!parsed.settings.taskbar.tap_kill_switch_tripped);
 
-        // 4. Round-trip with explicit language & update_repo_slug
+        // 4. Round-trip with explicit language, update_repo_slug & auto_check_updates
         let mut cfg = PersistedConfig::default();
         cfg.settings.ui_language = UiLanguage::English;
         cfg.settings.update_repo_slug = "sora-aura/sora-aura".to_string();
+        cfg.settings.auto_check_updates = false;
         let encoded = serde_json::to_string(&cfg).unwrap();
         let decoded: PersistedConfig = serde_json::from_str(&encoded).unwrap();
         assert_eq!(decoded.settings.ui_language, UiLanguage::English);
         assert_eq!(decoded.settings.update_repo_slug, "sora-aura/sora-aura");
+        assert!(!decoded.settings.auto_check_updates);
 
         // 5. UpdateCheckResult serde round-trip & defaults
         let res = UpdateCheckResult {

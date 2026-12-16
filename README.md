@@ -12,7 +12,7 @@
   - Tiện ích tĩnh trên màn hình nền = **0 FPS** khi không có thay đổi; hỗ trợ **Safe Start** (`--safe` hoặc giữ phím `Shift` khi khởi động) để phục hồi an toàn.
 - **Mặc định offline & tôn trọng quyền riêng tư**:
   - Không có telemetry, không gửi crash log ra ngoài (crash log chỉ lưu cục bộ tại `%LOCALAPPDATA%\SoraAura\logs\`).
-  - Mọi tính năng có kết nối mạng (kiểm tra cập nhật qua GitHub Releases API, thời tiết Open-Meteo) đều **opt-in** và chỉ mở trang phát hành (không tự tải/chạy file thực thi chưa xác minh).
+  - Kiểm tra cập nhật qua GitHub Releases API công khai (có công tắc bật/tắt tự động kiểm tra một lần khi mở ứng dụng trong Cài đặt, mặc định BẬT; không gửi dữ liệu cá nhân, chỉ mở trang phát hành — không tự tải/chạy file thực thi chưa xác minh). Thời tiết Open-Meteo mặc định tắt (opt-in).
 - **Thanh tác vụ trong suốt an toàn**:
   - Mặc định dùng **Win32 SWCA** (`SetWindowCompositionAttribute`) không can thiệp tiến trình `explorer.exe`, tự động khôi phục thanh tác vụ gốc khi thoát.
   - Chế độ **Win11 XAML TAP** (`ext\sora_taskbar_tap.dll`) là tính năng **thử nghiệm (Experimental)**, mặc định **TẮT**, dùng bộ nhớ chia sẻ nhân hệ điều hành (`Local\SoraAura.TaskbarClear.v1`) kết hợp hook `WH_CALLWNDPROC` hỗ trợ đa màn hình, tự khôi phục thanh tác vụ gốc và công tắc an toàn (tự tắt nếu Explorer khởi động lại ≥ 2 lần trong 10 phút).
