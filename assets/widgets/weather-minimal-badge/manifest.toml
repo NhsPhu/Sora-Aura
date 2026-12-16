@@ -1,0 +1,17 @@
+[package]
+id = "weather-minimal-badge"
+name_vi = "Thời tiết Huy Hiệu Gọn"
+name_en = "Minimal Badge Weather"
+description_vi = "Huy hiệu thời tiết nhỏ gọn hiển thị nhiệt độ và địa điểm trong một dòng."
+description_en = "Compact minimal weather pill displaying current temperature, condition, and city."
+category = "weather"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 216
+default_height = 74
+min_width = 160
+min_height = 58
+legacy_kind = "weather"
+legacy_template = "minimal_badge"
+permissions = ["network"]

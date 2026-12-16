@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "hairline_top",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 2600,
+    "easing": "ease_in_out",
+    "from": 0.4,
+    "to": 0.85,
+    "repeat": true
+  }
+]

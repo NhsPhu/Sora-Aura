@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "accent_bar",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 2000,
+    "easing": "pulse",
+    "from": 0.65,
+    "to": 1.0,
+    "repeat": true
+  }
+]

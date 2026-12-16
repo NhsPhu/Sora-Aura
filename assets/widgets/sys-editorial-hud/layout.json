@@ -1,0 +1,89 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 340,
+  "height": 108,
+  "children": [
+    {
+      "id": "hud_rule",
+      "kind": "shape",
+      "x": 8,
+      "y": 28,
+      "width": 324,
+      "height": 1,
+      "shape": "line",
+      "stroke": "#FFFFFF33",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "hud_title",
+      "kind": "text",
+      "x": 8,
+      "y": 6,
+      "width": 324,
+      "height": 18,
+      "text": "SORA AURA // SYSTEM HUD",
+      "font_size": 10.5,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$accent"
+    },
+    {
+      "id": "cpu_col",
+      "kind": "text",
+      "x": 8,
+      "y": 38,
+      "width": 102,
+      "height": 42,
+      "text": "32%",
+      "font_size": 32.0,
+      "font_weight": 800,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "ram_col",
+      "kind": "text",
+      "x": 118,
+      "y": 38,
+      "width": 102,
+      "height": 42,
+      "text": "58%",
+      "font_size": 32.0,
+      "font_weight": 800,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "gpu_col",
+      "kind": "text",
+      "x": 228,
+      "y": 38,
+      "width": 102,
+      "height": 42,
+      "text": "41%",
+      "font_size": 32.0,
+      "font_weight": 800,
+      "align": "left",
+      "tabular": true,
+      "fill": "$accent"
+    },
+    {
+      "id": "hud_labels",
+      "kind": "text",
+      "x": 8,
+      "y": 84,
+      "width": 324,
+      "height": 18,
+      "text": "CPU                  RAM                  GPU",
+      "font_size": 10.5,
+      "font_weight": 600,
+      "align": "left",
+      "fill": "$text_muted"
+    }
+  ]
+}

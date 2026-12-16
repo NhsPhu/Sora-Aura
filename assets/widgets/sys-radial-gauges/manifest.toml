@@ -1,0 +1,17 @@
+[package]
+id = "sys-radial-gauges"
+name_vi = "Giám sát Vòng Tròn Đồng Hồ"
+name_en = "Radial Gauges Monitor"
+description_vi = "Ba vòng đo tiến trình tròn cho CPU, RAM và GPU với số phần trăm rõ nét."
+description_en = "Three crisp radial progress rings monitoring CPU, RAM, and GPU utilization."
+category = "system"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 330
+default_height = 136
+min_width = 240
+min_height = 108
+legacy_kind = "system_monitor"
+legacy_template = "radial_gauges"
+permissions = ["system-stats"]

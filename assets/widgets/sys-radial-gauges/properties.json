@@ -1,0 +1,19 @@
+[
+  {
+    "key": "show_gpu",
+    "label_vi": "Hiển thị GPU",
+    "label_en": "Show GPU Telemetry",
+    "kind": "checkbox",
+    "default": true
+  },
+  {
+    "key": "alert_threshold",
+    "label_vi": "Ngưỡng cảnh báo (%)",
+    "label_en": "Alert Threshold (%)",
+    "kind": "slider",
+    "default": 85,
+    "min": 50,
+    "max": 95,
+    "step": 5
+  }
+]

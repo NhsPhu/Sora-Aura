@@ -1,0 +1,21 @@
+[
+  {
+    "key": "mode",
+    "label_vi": "Chế độ bộ đếm",
+    "label_en": "Timer Mode",
+    "kind": "dropdown",
+    "default": "pomodoro",
+    "options": [
+      "pomodoro",
+      "countdown",
+      "stopwatch"
+    ]
+  },
+  {
+    "key": "accent_color",
+    "label_vi": "Màu nhấn",
+    "label_en": "Accent Color",
+    "kind": "color",
+    "default": "#4CC3FF"
+  }
+]

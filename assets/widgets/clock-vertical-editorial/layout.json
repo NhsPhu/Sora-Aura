@@ -1,0 +1,86 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 156,
+  "height": 252,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 156,
+      "height": 252,
+      "radius": 20.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 156,
+      "height": 252,
+      "shape": "rounded_rect",
+      "radius": 20.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "v_hour",
+      "kind": "text",
+      "x": 12,
+      "y": 18,
+      "width": 132,
+      "height": 82,
+      "text": "09",
+      "font_size": 72.0,
+      "font_weight": 800,
+      "align": "center",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "v_divider",
+      "kind": "shape",
+      "x": 44,
+      "y": 106,
+      "width": 68,
+      "height": 2,
+      "shape": "line",
+      "stroke": "$accent",
+      "stroke_width": 2.0
+    },
+    {
+      "id": "v_minute",
+      "kind": "text",
+      "x": 12,
+      "y": 114,
+      "width": 132,
+      "height": 82,
+      "text": "42",
+      "font_size": 72.0,
+      "font_weight": 800,
+      "align": "center",
+      "tabular": true,
+      "fill": "$accent"
+    },
+    {
+      "id": "v_date",
+      "kind": "text",
+      "x": 12,
+      "y": 208,
+      "width": 132,
+      "height": 24,
+      "text": "WED · 16/12",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "center",
+      "fill": "$text_muted"
+    }
+  ]
+}

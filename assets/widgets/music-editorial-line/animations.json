@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "track_progress",
+    "property": "opacity",
+    "trigger": "hover",
+    "duration_ms": 200,
+    "easing": "ease_in_out",
+    "from": 0.75,
+    "to": 1.0,
+    "repeat": false
+  }
+]

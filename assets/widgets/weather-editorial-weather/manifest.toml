@@ -1,0 +1,17 @@
+[package]
+id = "weather-editorial-weather"
+name_vi = "Thời tiết Poster Tạp Chí"
+name_en = "Editorial Weather Poster"
+description_vi = "Kiểu chữ thời tiết không nền phong cách tạp chí, nổi bật trên hình nền tối."
+description_en = "Frameless editorial weather composition pairing bold temperature typography with airy captions."
+category = "weather"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 300
+default_height = 124
+min_width = 220
+min_height = 96
+legacy_kind = "weather"
+legacy_template = "editorial_weather"
+permissions = ["network"]

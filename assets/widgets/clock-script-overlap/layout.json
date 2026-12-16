@@ -1,0 +1,52 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 360,
+  "height": 152,
+  "children": [
+    {
+      "id": "backdrop_time",
+      "kind": "text",
+      "x": 0,
+      "y": 8,
+      "width": 360,
+      "height": 96,
+      "text": "09:42",
+      "font_size": 84.0,
+      "font_weight": 800,
+      "align": "center",
+      "tabular": true,
+      "opacity": 0.88,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "script_day",
+      "kind": "text",
+      "x": 0,
+      "y": 56,
+      "width": 360,
+      "height": 46,
+      "text": "Wednesday",
+      "font_size": 34.0,
+      "font_weight": 500,
+      "italic": true,
+      "align": "center",
+      "fill": "$accent"
+    },
+    {
+      "id": "date_caption",
+      "kind": "text",
+      "x": 0,
+      "y": 114,
+      "width": 360,
+      "height": 24,
+      "text": "16 DECEMBER 2026",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "center",
+      "fill": "$text_muted"
+    }
+  ]
+}

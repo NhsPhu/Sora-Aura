@@ -1,0 +1,22 @@
+[
+  {
+    "target_layer": "cpu_col",
+    "property": "text",
+    "expr": "fmt0(system.cpu_pct) + '%'"
+  },
+  {
+    "target_layer": "ram_col",
+    "property": "text",
+    "expr": "fmt0(system.ram_pct) + '%'"
+  },
+  {
+    "target_layer": "gpu_col",
+    "property": "text",
+    "expr": "fmt0(system.gpu_pct) + '%'"
+  },
+  {
+    "target_layer": "gpu_col",
+    "property": "visible",
+    "expr": "prop.show_gpu"
+  }
+]

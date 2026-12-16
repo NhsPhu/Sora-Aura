@@ -1,0 +1,32 @@
+[
+  {
+    "target_layer": "net_down",
+    "property": "text",
+    "expr": "'↓ ' + fmt1(network.down_mbps) + ' MB/s'"
+  },
+  {
+    "target_layer": "net_up",
+    "property": "text",
+    "expr": "'↑ ' + fmt1(network.up_mbps) + ' MB/s'"
+  },
+  {
+    "target_layer": "bat_pct",
+    "property": "text",
+    "expr": "fmt0(battery.percent) + '%'"
+  },
+  {
+    "target_layer": "bat_bar",
+    "property": "progress_value",
+    "expr": "clamp(battery.percent / 100, 0, 1)"
+  },
+  {
+    "target_layer": "bat_state",
+    "property": "text",
+    "expr": "battery.charging ? 'Charging' : 'On Battery'"
+  },
+  {
+    "target_layer": "bat_bar",
+    "property": "visible",
+    "expr": "prop.show_battery"
+  }
+]

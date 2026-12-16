@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "ed_rule",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 2800,
+    "easing": "ease_in_out",
+    "from": 0.4,
+    "to": 0.9,
+    "repeat": true
+  }
+]

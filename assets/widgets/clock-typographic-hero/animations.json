@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "hero_date",
+    "property": "opacity",
+    "trigger": "hover",
+    "duration_ms": 220,
+    "easing": "ease_in_out",
+    "from": 0.8,
+    "to": 1.0,
+    "repeat": false
+  }
+]

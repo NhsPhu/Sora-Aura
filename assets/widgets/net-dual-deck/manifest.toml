@@ -1,0 +1,17 @@
+[package]
+id = "net-dual-deck"
+name_vi = "Mạng & Pin Bảng Đôi"
+name_en = "Dual Deck Network & Battery"
+description_vi = "Bảng đôi theo dõi tốc độ tải xuống/tải lên cùng mức pin và trạng thái sạc."
+description_en = "Two-column obsidian glass card for live network throughput and battery charge status."
+category = "system"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 320
+default_height = 128
+min_width = 240
+min_height = 100
+legacy_kind = "network_battery"
+legacy_template = "dual_deck"
+permissions = ["system-stats"]

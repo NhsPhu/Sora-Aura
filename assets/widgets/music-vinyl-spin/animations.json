@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "vinyl_disc",
+    "property": "rotation_deg",
+    "trigger": "time",
+    "duration_ms": 8000,
+    "easing": "linear",
+    "from": 0,
+    "to": 360,
+    "repeat": true
+  }
+]

@@ -1,0 +1,17 @@
+[package]
+id = "timer-radial-ring"
+name_vi = "Hẹn Giờ Vòng Tròn Tập Trung"
+name_en = "Radial Ring Timer"
+description_vi = "Bộ đếm Pomodoro vòng tròn trực quan kèm nút bắt đầu/tạm dừng và đặt lại."
+description_en = "Circular Pomodoro & countdown ring with tabular remaining time and interactive toggle/reset."
+category = "productivity"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 290
+default_height = 146
+min_width = 220
+min_height = 116
+legacy_kind = "countdown_timer"
+legacy_template = "radial_ring"
+permissions = []

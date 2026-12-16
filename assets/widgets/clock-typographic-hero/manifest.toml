@@ -1,0 +1,17 @@
+[package]
+id = "clock-typographic-hero"
+name_vi = "Đồng hồ Chữ Khổ Lớn"
+name_en = "Typographic Hero Clock"
+description_vi = "Đồng hồ chữ siêu lớn không khung, tối ưu cho hình nền phong cảnh rộng."
+description_en = "Frameless oversized typographic hero clock designed for clean desktop compositions."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 380
+default_height = 140
+min_width = 240
+min_height = 96
+legacy_kind = "clock_calendar"
+legacy_template = "typographic_hero"
+permissions = []

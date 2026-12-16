@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "min_tile",
+    "property": "opacity",
+    "trigger": "event",
+    "duration_ms": 320,
+    "easing": "ease_out",
+    "from": 0.72,
+    "to": 1.0,
+    "repeat": false
+  }
+]

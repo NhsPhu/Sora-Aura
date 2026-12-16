@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "weather_orb",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 3200,
+    "easing": "pulse",
+    "from": 0.78,
+    "to": 1.0,
+    "repeat": true
+  }
+]

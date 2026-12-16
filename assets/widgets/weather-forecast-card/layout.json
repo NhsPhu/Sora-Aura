@@ -1,0 +1,98 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 300,
+  "height": 144,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 144,
+      "radius": 18.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 144,
+      "shape": "rounded_rect",
+      "radius": 18.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "weather_orb",
+      "kind": "shape",
+      "x": 20,
+      "y": 24,
+      "width": 48,
+      "height": 48,
+      "shape": "ellipse",
+      "fill": "$accent_secondary",
+      "opacity": 0.9
+    },
+    {
+      "id": "temp_main",
+      "kind": "text",
+      "x": 82,
+      "y": 16,
+      "width": 198,
+      "height": 52,
+      "text": "26°C",
+      "font_size": 44.0,
+      "font_weight": 800,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "condition_text",
+      "kind": "text",
+      "x": 82,
+      "y": 68,
+      "width": 198,
+      "height": 22,
+      "text": "Partly Cloudy",
+      "font_size": 14.0,
+      "font_weight": 600,
+      "align": "left",
+      "fill": "$accent"
+    },
+    {
+      "id": "city_label",
+      "kind": "text",
+      "x": 20,
+      "y": 96,
+      "width": 260,
+      "height": 18,
+      "text": "HANOI",
+      "font_size": 11.5,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$text_primary"
+    },
+    {
+      "id": "meta_line",
+      "kind": "text",
+      "x": 20,
+      "y": 116,
+      "width": 260,
+      "height": 18,
+      "text": "Humidity 64% · Wind 12.4 km/h",
+      "font_size": 11.5,
+      "font_weight": 500,
+      "align": "left",
+      "fill": "$text_muted"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[package]
+id = "net-slim-capsule"
+name_vi = "Mạng & Pin Viên Thuốc Mảnh"
+name_en = "Slim Capsule Network & Battery"
+description_vi = "Thanh viên thuốc siêu mảnh gộp tốc độ mạng và phần trăm pin trên một hàng."
+description_en = "Single-row slim capsule combining live network speeds and battery level."
+category = "system"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 300
+default_height = 56
+min_width = 220
+min_height = 46
+legacy_kind = "network_battery"
+legacy_template = "slim_capsule"
+permissions = ["system-stats"]

@@ -1,0 +1,31 @@
+# Rust & build artifacts
+/target/
+target/
+dist/
+**/*.rs.bk
+*.pdb
+*.res
+*.old
+
+# Local runtime state, databases & logs
+*.db
+*.db-wal
+*.db-shm
+*.log
+logs/
+*.tmp
+
+# Internal clean-room research & generated SBOMs
+/replica/
+*.cdx.json
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

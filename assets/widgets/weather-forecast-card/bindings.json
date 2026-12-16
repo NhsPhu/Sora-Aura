@@ -1,0 +1,27 @@
+[
+  {
+    "target_layer": "temp_main",
+    "property": "text",
+    "expr": "(prop.unit == 'fahrenheit') ? (fmt0(weather.temp_c * 9 / 5 + 32) + '°F') : (fmt0(weather.temp_c) + '°C')"
+  },
+  {
+    "target_layer": "condition_text",
+    "property": "text",
+    "expr": "coalesce(weather.condition, 'Clear Sky')"
+  },
+  {
+    "target_layer": "city_label",
+    "property": "text",
+    "expr": "upper(coalesce(weather.city, 'Hanoi'))"
+  },
+  {
+    "target_layer": "meta_line",
+    "property": "text",
+    "expr": "'Humidity ' + fmt0(weather.humidity_pct) + '% · Wind ' + fmt1(weather.wind_kph) + ' km/h'"
+  },
+  {
+    "target_layer": "meta_line",
+    "property": "visible",
+    "expr": "prop.show_humidity"
+  }
+]

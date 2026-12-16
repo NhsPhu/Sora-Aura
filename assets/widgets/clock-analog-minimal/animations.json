@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "center_cap",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 1500,
+    "easing": "pulse",
+    "from": 0.8,
+    "to": 1.0,
+    "repeat": true
+  }
+]

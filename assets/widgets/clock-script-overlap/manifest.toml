@@ -1,0 +1,17 @@
+[package]
+id = "clock-script-overlap"
+name_vi = "Đồng hồ Chữ Nghiêng Chồng Lớp"
+name_en = "Script Overlap Clock"
+description_vi = "Thứ chữ nghiêng nghệ thuật chồng nhẹ lên nền số giờ lớn thanh lịch."
+description_en = "Expressive italic weekday script layered gracefully across bold translucent numerals."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 360
+default_height = 152
+min_width = 240
+min_height = 110
+legacy_kind = "clock_calendar"
+legacy_template = "script_overlap"
+permissions = []

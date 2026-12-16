@@ -1,0 +1,87 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 300,
+  "height": 56,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 56,
+      "radius": 28.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 56,
+      "shape": "rounded_rect",
+      "radius": 28.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "net_down",
+      "kind": "text",
+      "x": 18,
+      "y": 17,
+      "width": 94,
+      "height": 22,
+      "text": "↓ 14.2 MB/s",
+      "font_size": 12.5,
+      "font_weight": 700,
+      "align": "left",
+      "tabular": true,
+      "fill": "$accent"
+    },
+    {
+      "id": "net_up",
+      "kind": "text",
+      "x": 114,
+      "y": 17,
+      "width": 86,
+      "height": 22,
+      "text": "↑ 3.8 MB/s",
+      "font_size": 12.5,
+      "font_weight": 600,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "bat_pct",
+      "kind": "text",
+      "x": 206,
+      "y": 17,
+      "width": 46,
+      "height": 22,
+      "text": "84%",
+      "font_size": 12.5,
+      "font_weight": 700,
+      "align": "right",
+      "tabular": true,
+      "fill": "$accent_secondary"
+    },
+    {
+      "id": "bat_ring",
+      "kind": "progress",
+      "x": 258,
+      "y": 14,
+      "width": 28,
+      "height": 28,
+      "progress_style": "ring",
+      "progress_value": 0.84,
+      "fill": "$accent_secondary"
+    }
+  ]
+}

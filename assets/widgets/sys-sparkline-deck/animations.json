@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "cpu_sparkline",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 2400,
+    "easing": "ease_in_out",
+    "from": 0.85,
+    "to": 1.0,
+    "repeat": true
+  }
+]

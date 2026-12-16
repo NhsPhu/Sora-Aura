@@ -1,0 +1,17 @@
+[package]
+id = "audio-ribbon-equalizer"
+name_vi = "Sóng Âm Dải Lụa EQ"
+name_en = "Ribbon Equalizer Visualizer"
+description_vi = "Dải lụa cân bằng đa tầng mềm mại cho màn hình rộng."
+description_en = "Layered flowing ribbon equalizer engineered for wide desktop horizons."
+category = "audio_visualizer"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 400
+default_height = 132
+min_width = 240
+min_height = 84
+legacy_kind = "audio_visualizer"
+legacy_template = "ribbon_equalizer"
+permissions = ["audio"]

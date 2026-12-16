@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "viz_chart",
+    "property": "opacity",
+    "trigger": "audio",
+    "duration_ms": 180,
+    "easing": "ease_out",
+    "from": 0.65,
+    "to": 1.0,
+    "repeat": false
+  }
+]

@@ -1,0 +1,142 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 336,
+  "height": 132,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 336,
+      "height": 132,
+      "radius": 20.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 336,
+      "height": 132,
+      "shape": "rounded_rect",
+      "radius": 20.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "vinyl_disc",
+      "kind": "shape",
+      "x": 14,
+      "y": 16,
+      "width": 100,
+      "height": 100,
+      "shape": "ellipse",
+      "fill": "#10141DFF",
+      "stroke": "$accent",
+      "stroke_width": 2.0
+    },
+    {
+      "id": "cover_art",
+      "kind": "image",
+      "x": 34,
+      "y": 36,
+      "width": 60,
+      "height": 60,
+      "radius": 30.0,
+      "image_source": "media.thumbnail"
+    },
+    {
+      "id": "spindle",
+      "kind": "shape",
+      "x": 60,
+      "y": 62,
+      "width": 8,
+      "height": 8,
+      "shape": "ellipse",
+      "fill": "#0B101AFF"
+    },
+    {
+      "id": "track_title",
+      "kind": "text",
+      "x": 128,
+      "y": 22,
+      "width": 192,
+      "height": 26,
+      "text": "Midnight Horizon",
+      "font_size": 16.0,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$text_primary"
+    },
+    {
+      "id": "track_artist",
+      "kind": "text",
+      "x": 128,
+      "y": 48,
+      "width": 192,
+      "height": 20,
+      "text": "Sora Aura",
+      "font_size": 12.5,
+      "font_weight": 500,
+      "align": "left",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "track_progress",
+      "kind": "progress",
+      "x": 128,
+      "y": 76,
+      "width": 192,
+      "height": 5,
+      "progress_style": "bar",
+      "progress_value": 0.35,
+      "fill": "$accent"
+    },
+    {
+      "id": "btn_prev",
+      "kind": "hit_zone",
+      "x": 128,
+      "y": 90,
+      "width": 34,
+      "height": 24,
+      "action": "media.prev",
+      "text": "⏮",
+      "font_size": 14.0,
+      "align": "center",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "btn_toggle",
+      "kind": "hit_zone",
+      "x": 170,
+      "y": 90,
+      "width": 38,
+      "height": 24,
+      "action": "media.toggle",
+      "text": "▶",
+      "font_size": 15.0,
+      "align": "center",
+      "fill": "$accent"
+    },
+    {
+      "id": "btn_next",
+      "kind": "hit_zone",
+      "x": 216,
+      "y": 90,
+      "width": 34,
+      "height": 24,
+      "action": "media.next",
+      "text": "⏭",
+      "font_size": 14.0,
+      "align": "center",
+      "fill": "$text_muted"
+    }
+  ]
+}

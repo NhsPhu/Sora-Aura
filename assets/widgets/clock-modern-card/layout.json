@@ -1,0 +1,86 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 290,
+  "height": 128,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 290,
+      "height": 128,
+      "radius": 18.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 290,
+      "height": 128,
+      "shape": "rounded_rect",
+      "radius": 18.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "accent_bar",
+      "kind": "shape",
+      "x": 18,
+      "y": 24,
+      "width": 4,
+      "height": 80,
+      "shape": "rounded_rect",
+      "radius": 2.0,
+      "fill": "$accent"
+    },
+    {
+      "id": "time_hm",
+      "kind": "text",
+      "x": 34,
+      "y": 18,
+      "width": 170,
+      "height": 56,
+      "text": "09:42",
+      "font_size": 46.0,
+      "font_weight": 700,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "time_sec",
+      "kind": "text",
+      "x": 204,
+      "y": 34,
+      "width": 64,
+      "height": 34,
+      "text": ":18",
+      "font_size": 22.0,
+      "font_weight": 500,
+      "align": "left",
+      "tabular": true,
+      "fill": "$accent"
+    },
+    {
+      "id": "date_label",
+      "kind": "text",
+      "x": 34,
+      "y": 82,
+      "width": 234,
+      "height": 24,
+      "text": "WED · 16/12",
+      "font_size": 14.0,
+      "font_weight": 500,
+      "align": "left",
+      "fill": "$text_muted"
+    }
+  ]
+}

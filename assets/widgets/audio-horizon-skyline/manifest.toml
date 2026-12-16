@@ -1,0 +1,17 @@
+[package]
+id = "audio-horizon-skyline"
+name_vi = "Sóng Âm Đường Chân Trời"
+name_en = "Horizon Skyline Visualizer"
+description_vi = "Đường chân trời ánh sáng thành phố dâng trào theo từng nhịp trống."
+description_en = "Panoramic skyline silhouette rising along the desktop horizon with audio peaks."
+category = "audio_visualizer"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 420
+default_height = 124
+min_width = 260
+min_height = 80
+legacy_kind = "audio_visualizer"
+legacy_template = "horizon_skyline"
+permissions = ["audio"]

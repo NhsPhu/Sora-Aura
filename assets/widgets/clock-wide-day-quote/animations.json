@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "quote_line",
+    "property": "opacity",
+    "trigger": "hover",
+    "duration_ms": 250,
+    "easing": "ease_out",
+    "from": 0.72,
+    "to": 1.0,
+    "repeat": false
+  }
+]

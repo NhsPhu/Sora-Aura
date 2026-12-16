@@ -1,0 +1,17 @@
+[package]
+id = "timer-focus-banner"
+name_vi = "Hẹn Giờ Dải Tập Trung"
+name_en = "Focus Banner Timer"
+description_vi = "Thanh dải ngang tập trung với thanh tiến trình và nút điều khiển nhanh."
+description_en = "Horizontal focus banner with progress bar, session title, and toggle/reset controls."
+category = "productivity"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 340
+default_height = 108
+min_width = 250
+min_height = 88
+legacy_kind = "countdown_timer"
+legacy_template = "focus_banner"
+permissions = []

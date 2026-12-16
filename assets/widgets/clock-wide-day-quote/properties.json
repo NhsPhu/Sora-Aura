@@ -1,0 +1,35 @@
+[
+  {
+    "key": "use_24h",
+    "label_vi": "Định dạng 24 giờ",
+    "label_en": "24-Hour Format",
+    "kind": "checkbox",
+    "default": true
+  },
+  {
+    "key": "show_seconds",
+    "label_vi": "Hiển thị giây",
+    "label_en": "Show Seconds",
+    "kind": "checkbox",
+    "default": true
+  },
+  {
+    "key": "accent_color",
+    "label_vi": "Màu nhấn",
+    "label_en": "Accent Color",
+    "kind": "color",
+    "default": "#4CC3FF"
+  },
+  {
+    "key": "quote",
+    "label_vi": "Câu châm ngôn",
+    "label_en": "Desktop Quote",
+    "kind": "dropdown",
+    "default": "Calm focus shapes remarkable craft.",
+    "options": [
+      "Calm focus shapes remarkable craft.",
+      "Stay curious, build deliberately.",
+      "Quiet mind, sharp execution."
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[package]
+id = "clock-analog-minimal"
+name_vi = "Đồng hồ Kim Tối Giản"
+name_en = "Analog Minimal Clock"
+description_vi = "Đồng hồ kim mặt tròn tối giản với vòng vạch giờ và kim giây mượt."
+description_en = "Minimalist circular analog clock with tick ring and crisp hour, minute, and second needles."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 220
+default_height = 220
+min_width = 140
+min_height = 140
+legacy_kind = "clock_calendar"
+legacy_template = "analog_minimal"
+permissions = []

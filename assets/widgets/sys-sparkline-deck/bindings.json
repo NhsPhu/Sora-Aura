@@ -1,0 +1,37 @@
+[
+  {
+    "target_layer": "cpu_value",
+    "property": "text",
+    "expr": "'CPU ' + fmt0(system.cpu_pct) + '%'"
+  },
+  {
+    "target_layer": "ram_label",
+    "property": "text",
+    "expr": "'RAM ' + fmt0(system.ram_pct) + '%'"
+  },
+  {
+    "target_layer": "gpu_label",
+    "property": "text",
+    "expr": "'GPU ' + fmt0(system.gpu_pct) + '%'"
+  },
+  {
+    "target_layer": "ram_bar",
+    "property": "progress_value",
+    "expr": "clamp(system.ram_pct / 100, 0, 1)"
+  },
+  {
+    "target_layer": "gpu_bar",
+    "property": "progress_value",
+    "expr": "clamp(system.gpu_pct / 100, 0, 1)"
+  },
+  {
+    "target_layer": "gpu_label",
+    "property": "visible",
+    "expr": "prop.show_gpu"
+  },
+  {
+    "target_layer": "gpu_bar",
+    "property": "visible",
+    "expr": "prop.show_gpu"
+  }
+]

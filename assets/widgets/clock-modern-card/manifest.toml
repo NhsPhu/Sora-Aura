@@ -1,0 +1,17 @@
+[package]
+id = "clock-modern-card"
+name_vi = "Đồng hồ Thẻ Hiện Đại"
+name_en = "Modern Card Clock"
+description_vi = "Thẻ đồng hồ kính mờ hiện đại với ngày tháng và thanh nhấn Sora Aura."
+description_en = "Frosted glass digital clock card with date readout and subtle accent bar."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 290
+default_height = 128
+min_width = 200
+min_height = 96
+legacy_kind = "clock_calendar"
+legacy_template = "modern_card"
+permissions = []

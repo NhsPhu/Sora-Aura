@@ -1,0 +1,20 @@
+[
+  {
+    "key": "unit",
+    "label_vi": "Đơn vị nhiệt độ",
+    "label_en": "Temperature Unit",
+    "kind": "dropdown",
+    "default": "celsius",
+    "options": [
+      "celsius",
+      "fahrenheit"
+    ]
+  },
+  {
+    "key": "show_humidity",
+    "label_vi": "Hiện độ ẩm",
+    "label_en": "Show Humidity",
+    "kind": "checkbox",
+    "default": true
+  }
+]

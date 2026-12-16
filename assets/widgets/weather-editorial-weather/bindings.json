@@ -1,0 +1,22 @@
+[
+  {
+    "target_layer": "ed_temp",
+    "property": "text",
+    "expr": "(prop.unit == 'fahrenheit') ? (fmt0(weather.temp_c * 9 / 5 + 32) + '°F') : (fmt0(weather.temp_c) + '°C')"
+  },
+  {
+    "target_layer": "ed_cond",
+    "property": "text",
+    "expr": "coalesce(weather.condition, 'Clear Sky')"
+  },
+  {
+    "target_layer": "ed_city",
+    "property": "text",
+    "expr": "upper(coalesce(weather.city, 'Hanoi'))"
+  },
+  {
+    "target_layer": "ed_meta",
+    "property": "text",
+    "expr": "'Humidity ' + fmt0(weather.humidity_pct) + '% · Wind ' + fmt1(weather.wind_kph) + ' km/h'"
+  }
+]

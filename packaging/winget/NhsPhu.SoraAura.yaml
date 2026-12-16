@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
+PackageIdentifier: NhsPhu.SoraAura
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: NhsPhu
+PublisherUrl: https://github.com/NhsPhu/Sora-Aura
+PublisherSupportUrl: https://github.com/NhsPhu/Sora-Aura/issues
+PackageName: Sora Aura
+PackageUrl: https://github.com/NhsPhu/Sora-Aura
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/NhsPhu/Sora-Aura/blob/main/LICENSE-MIT
+ShortDescription: Lightweight native Windows 10/11 live wallpaper engine, transparent taskbar, and Direct2D desktop widgets written in Rust.
+Tags:
+  - wallpaper
+  - live-wallpaper
+  - taskbar
+  - widgets
+  - rust
+  - windows
+InstallerType: inno
+Scope: user
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/NhsPhu/Sora-Aura/releases/download/v1.0.0/SoraAura-v1.0.0-win64-setup.exe
+    InstallerSha256: REPLACE_WITH_RELEASE_SHA256
+ManifestType: singleton
+ManifestVersion: 1.6.0

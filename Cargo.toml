@@ -1,0 +1,129 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/win-desktop",
+    "crates/renderer",
+    "crates/daemon",
+    "crates/ui",
+    "crates/cli",
+    "crates/taskbar-tap",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+# Internal workspace crates
+rwe-core = { path = "crates/core" }
+rwe-win-desktop = { path = "crates/win-desktop" }
+rwe-renderer = { path = "crates/renderer" }
+
+# Windows OS & Graphics (official Microsoft projections)
+windows = { version = "0.101.0", features = [
+    "Media_Control",
+    "Storage_Streams",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_MediaFoundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Pipes",
+    "Win32_System_Power",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.101.0"
+windows-numerics = "0.101.0"
+
+# GPU Shader Engine (pinned to 30.0 to match eframe 0.38 / egui-wgpu 0.38 — single wgpu compile!)
+wgpu = { version = "30.0", default-features = false, features = ["std", "dx12", "wgsl"] }
+bytemuck = { version = "1.25.2", features = ["derive"] }
+pollster = "1.0.3"
+raw-window-handle = "0.6.2"
+
+# Pure-Rust UI Studio (wallpaper-ui ONLY — NEVER linked into wallpaper-daemon!)
+eframe = { version = "0.38.0", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "links",
+    "system_fonts",
+    "wgpu_no_default_features",
+] }
+egui = { version = "0.38.0", default-features = false, features = ["bytemuck"] }
+egui_extras = { version = "0.38.0", default-features = false }
+rfd = "0.18.0"
+
+# System Tray (wallpaper-daemon ONLY)
+tray-icon = { version = "0.28.0", default-features = false }
+muda = { version = "0.22.2", default-features = false, features = ["common-controls-v6"] }
+
+# Pure-Rust Image & Streaming Animation Decoders
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp"] }
+gif = "0.14.2"
+image-webp = "0.2.5"
+
+# Storage, Serialization, Utilities
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+blake3 = "1.8.9"
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+chrono = { version = "0.4.46", features = ["serde"] }
+dirs = "7.0.0"
+thiserror = "2.0.21"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["fmt", "env-filter"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
+crc32fast = "1.5.6"
+
+# Post-MVP Optional Features (gated behind Cargo features so MVP stays lean)
+wasapi = "0.28.0"
+rustfft = "6.4.1"
+notify = "9.0.0"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.release.package.wallpaper-cli]
+opt-level = "s"
+
+# Dedicated release profile for sora_taskbar_tap.dll (runs inside explorer.exe,
+# so panic = "unwind" is required for std::panic::catch_unwind protection).
+[profile.release-tap]
+inherits = "release"
+opt-level = "s"
+panic = "unwind"

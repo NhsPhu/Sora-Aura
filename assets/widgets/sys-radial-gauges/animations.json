@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "cpu_ring",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 2000,
+    "easing": "pulse",
+    "from": 0.85,
+    "to": 1.0,
+    "repeat": true
+  }
+]

@@ -1,0 +1,97 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 380,
+  "height": 92,
+  "children": [
+    {
+      "id": "cover_art",
+      "kind": "image",
+      "x": 8,
+      "y": 14,
+      "width": 52,
+      "height": 52,
+      "radius": 6.0,
+      "image_source": "media.thumbnail"
+    },
+    {
+      "id": "track_title",
+      "kind": "text",
+      "x": 72,
+      "y": 14,
+      "width": 214,
+      "height": 26,
+      "text": "Midnight Horizon",
+      "font_size": 17.0,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$text_primary"
+    },
+    {
+      "id": "track_artist",
+      "kind": "text",
+      "x": 72,
+      "y": 42,
+      "width": 214,
+      "height": 20,
+      "text": "Sora Aura",
+      "font_size": 12.5,
+      "font_weight": 400,
+      "italic": true,
+      "align": "left",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "btn_prev",
+      "kind": "hit_zone",
+      "x": 292,
+      "y": 24,
+      "width": 24,
+      "height": 24,
+      "action": "media.prev",
+      "text": "⏮",
+      "font_size": 13.0,
+      "align": "center",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "btn_toggle",
+      "kind": "hit_zone",
+      "x": 320,
+      "y": 24,
+      "width": 26,
+      "height": 24,
+      "action": "media.toggle",
+      "text": "▶",
+      "font_size": 14.0,
+      "align": "center",
+      "fill": "$accent"
+    },
+    {
+      "id": "btn_next",
+      "kind": "hit_zone",
+      "x": 348,
+      "y": 24,
+      "width": 24,
+      "height": 24,
+      "action": "media.next",
+      "text": "⏭",
+      "font_size": 13.0,
+      "align": "center",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "track_progress",
+      "kind": "progress",
+      "x": 8,
+      "y": 76,
+      "width": 364,
+      "height": 3,
+      "progress_style": "bar",
+      "progress_value": 0.4,
+      "fill": "$accent"
+    }
+  ]
+}

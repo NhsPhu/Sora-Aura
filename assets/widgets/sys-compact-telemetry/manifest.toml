@@ -1,0 +1,17 @@
+[package]
+id = "sys-compact-telemetry"
+name_vi = "Giám sát Thông Số Gọn"
+name_en = "Compact Telemetry Monitor"
+description_vi = "Thẻ thông số nhỏ gọn với 3 thanh tiến trình phân đoạn cho CPU, RAM, GPU."
+description_en = "Compact telemetry strip with segmented horizontal bars for CPU, RAM, and GPU."
+category = "system"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 280
+default_height = 96
+min_width = 200
+min_height = 80
+legacy_kind = "system_monitor"
+legacy_template = "compact_telemetry"
+permissions = ["system-stats"]

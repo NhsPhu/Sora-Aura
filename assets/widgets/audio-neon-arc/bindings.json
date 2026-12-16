@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "viz_chart",
+    "property": "opacity",
+    "expr": "clamp(0.45 + audio.energy * prop.sensitivity * 0.55, 0.35, 1.0)"
+  },
+  {
+    "target_layer": "peak_bar",
+    "property": "progress_value",
+    "expr": "clamp(audio.band_0 * prop.sensitivity, 0, 1)"
+  }
+]

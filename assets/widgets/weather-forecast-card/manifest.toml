@@ -1,0 +1,17 @@
+[package]
+id = "weather-forecast-card"
+name_vi = "Thời tiết Thẻ Dự Báo"
+name_en = "Forecast Card Weather"
+description_vi = "Thẻ thời tiết kính mờ hiển thị nhiệt độ, trạng thái bầu trời, độ ẩm và gió."
+description_en = "Frosted glass weather forecast card with temperature, condition, humidity, and wind."
+category = "weather"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 300
+default_height = 144
+min_width = 220
+min_height = 110
+legacy_kind = "weather"
+legacy_template = "forecast_card"
+permissions = ["network"]

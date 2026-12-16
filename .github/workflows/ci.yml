@@ -1,0 +1,50 @@
+name: CI (Windows x64)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  verify:
+    name: Test, Lint, Audit & Binary Hygiene (windows-latest)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (from rust-toolchain.toml)
+        uses: dtolnay/rust-toolchain@master
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run workspace unit & integration tests
+        run: cargo test --workspace --locked
+
+      - name: Run Clippy (deny all warnings)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Run cargo-deny (licenses, advisories, sources)
+        uses: EmbarkStudios/cargo-deny-action@v2
+
+      - name: Run cargo-audit (security advisories)
+        uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build hardened release & verify PE hygiene
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-release.ps1 `
+            -Version "0.0.0-ci" `
+            -TargetDir "target" `
+            -OutDir "dist"

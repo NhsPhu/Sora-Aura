@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "bat_bar",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 2200,
+    "easing": "pulse",
+    "from": 0.8,
+    "to": 1.0,
+    "repeat": true
+  }
+]

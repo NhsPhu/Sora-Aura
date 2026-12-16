@@ -1,0 +1,16 @@
+[style]
+card_style = "minimal_floating"
+palette = "editorial_ivory"
+font_family = "Georgia"
+mono_font = "Cascadia Mono"
+radius = 4.0
+border_width = 0.0
+shadow_alpha = 0.28
+blur_strength = 0.0
+density = "balanced"
+bg_top = "#0C111A44"
+bg_bottom = "#0C111A22"
+accent = "#E8D8B9"
+accent_secondary = "#7C9CFF"
+text_primary = "#F4F8FF"
+text_muted = "#9BA8BF"

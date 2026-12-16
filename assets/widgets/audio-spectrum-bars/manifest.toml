@@ -1,0 +1,17 @@
+[package]
+id = "audio-spectrum-bars"
+name_vi = "Sóng Âm Thanh Cột Phổ"
+name_en = "Spectrum Bars Visualizer"
+description_vi = "Các cột phổ tần sắc nét phản ứng tức thì theo âm lượng hệ thống."
+description_en = "Crisp vertical frequency spectrum bars reacting smoothly to system audio."
+category = "audio_visualizer"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 360
+default_height = 128
+min_width = 220
+min_height = 84
+legacy_kind = "audio_visualizer"
+legacy_template = "spectrum_bars"
+permissions = ["audio"]

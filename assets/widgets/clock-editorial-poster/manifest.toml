@@ -1,0 +1,17 @@
+[package]
+id = "clock-editorial-poster"
+name_vi = "Đồng hồ Poster Tạp Chí"
+name_en = "Editorial Poster Clock"
+description_vi = "Bố cục tạp chí tương phản cao với đường kẻ mảnh và tỷ lệ chữ tinh tế."
+description_en = "High-contrast magazine poster layout with hairline divider and editorial hierarchy."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 340
+default_height = 168
+min_width = 240
+min_height = 120
+legacy_kind = "clock_calendar"
+legacy_template = "editorial_poster"
+permissions = []

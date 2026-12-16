@@ -1,0 +1,109 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 280,
+  "height": 96,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 280,
+      "height": 96,
+      "radius": 14.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 280,
+      "height": 96,
+      "shape": "rounded_rect",
+      "radius": 14.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "cpu_txt",
+      "kind": "text",
+      "x": 14,
+      "y": 14,
+      "width": 84,
+      "height": 18,
+      "text": "CPU 32%",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "cpu_bar",
+      "kind": "progress",
+      "x": 104,
+      "y": 18,
+      "width": 162,
+      "height": 8,
+      "progress_style": "segmented",
+      "progress_value": 0.32,
+      "fill": "$accent"
+    },
+    {
+      "id": "ram_txt",
+      "kind": "text",
+      "x": 14,
+      "y": 40,
+      "width": 84,
+      "height": 18,
+      "text": "RAM 58%",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "ram_bar",
+      "kind": "progress",
+      "x": 104,
+      "y": 44,
+      "width": 162,
+      "height": 8,
+      "progress_style": "segmented",
+      "progress_value": 0.58,
+      "fill": "$accent_secondary"
+    },
+    {
+      "id": "gpu_txt",
+      "kind": "text",
+      "x": 14,
+      "y": 66,
+      "width": 84,
+      "height": 18,
+      "text": "GPU 41%",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "gpu_bar",
+      "kind": "progress",
+      "x": 104,
+      "y": 70,
+      "width": 162,
+      "height": 8,
+      "progress_style": "segmented",
+      "progress_value": 0.41,
+      "fill": "#38E8FF"
+    }
+  ]
+}

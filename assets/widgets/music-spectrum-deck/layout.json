@@ -1,0 +1,132 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 360,
+  "height": 148,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 148,
+      "radius": 18.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 148,
+      "shape": "rounded_rect",
+      "radius": 18.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "cover_art",
+      "kind": "image",
+      "x": 16,
+      "y": 16,
+      "width": 68,
+      "height": 68,
+      "radius": 10.0,
+      "image_source": "media.thumbnail"
+    },
+    {
+      "id": "track_title",
+      "kind": "text",
+      "x": 96,
+      "y": 18,
+      "width": 248,
+      "height": 24,
+      "text": "Midnight Horizon",
+      "font_size": 15.5,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$text_primary"
+    },
+    {
+      "id": "track_artist",
+      "kind": "text",
+      "x": 96,
+      "y": 42,
+      "width": 160,
+      "height": 18,
+      "text": "Sora Aura",
+      "font_size": 12.0,
+      "font_weight": 500,
+      "align": "left",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "btn_prev",
+      "kind": "hit_zone",
+      "x": 262,
+      "y": 42,
+      "width": 26,
+      "height": 22,
+      "action": "media.prev",
+      "text": "⏮",
+      "font_size": 12.0,
+      "align": "center",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "btn_toggle",
+      "kind": "hit_zone",
+      "x": 290,
+      "y": 42,
+      "width": 28,
+      "height": 22,
+      "action": "media.toggle",
+      "text": "▶",
+      "font_size": 14.0,
+      "align": "center",
+      "fill": "$accent"
+    },
+    {
+      "id": "btn_next",
+      "kind": "hit_zone",
+      "x": 320,
+      "y": 42,
+      "width": 26,
+      "height": 22,
+      "action": "media.next",
+      "text": "⏭",
+      "font_size": 12.0,
+      "align": "center",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "track_progress",
+      "kind": "progress",
+      "x": 96,
+      "y": 72,
+      "width": 248,
+      "height": 5,
+      "progress_style": "bar",
+      "progress_value": 0.5,
+      "fill": "$accent"
+    },
+    {
+      "id": "mini_spectrum",
+      "kind": "chart",
+      "x": 16,
+      "y": 94,
+      "width": 328,
+      "height": 40,
+      "chart_style": "bars",
+      "chart_source": "audio.bands",
+      "fill": "$accent",
+      "stroke": "$accent_secondary"
+    }
+  ]
+}

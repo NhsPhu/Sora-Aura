@@ -1,0 +1,16 @@
+[
+  {
+    "key": "show_battery",
+    "label_vi": "Hiển thị pin",
+    "label_en": "Show Battery Panel",
+    "kind": "checkbox",
+    "default": true
+  },
+  {
+    "key": "accent_color",
+    "label_vi": "Màu nhấn",
+    "label_en": "Accent Color",
+    "kind": "color",
+    "default": "#4CC3FF"
+  }
+]

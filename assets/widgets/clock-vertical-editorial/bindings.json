@@ -1,0 +1,17 @@
+[
+  {
+    "target_layer": "v_hour",
+    "property": "text",
+    "expr": "pad2(prop.use_24h ? time.hour : ((time.hour % 12) == 0 ? 12 : (time.hour % 12)))"
+  },
+  {
+    "target_layer": "v_minute",
+    "property": "text",
+    "expr": "pad2(time.minute)"
+  },
+  {
+    "target_layer": "v_date",
+    "property": "text",
+    "expr": "coalesce(date.weekday, 'WED') + ' · ' + pad2(date.day) + ' ' + coalesce(date.month_name, 'DEC')"
+  }
+]

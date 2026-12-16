@@ -1,0 +1,30 @@
+[package]
+name = "rwe-renderer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = []
+audio-fft = ["dep:wasapi", "dep:rustfft"]
+shader-hot-reload = ["dep:notify"]
+
+[dependencies]
+rwe-core.workspace = true
+rwe-win-desktop.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+wgpu.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+raw-window-handle.workspace = true
+image.workspace = true
+gif.workspace = true
+image-webp.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+wasapi = { workspace = true, optional = true }
+rustfft = { workspace = true, optional = true }
+notify = { workspace = true, optional = true }

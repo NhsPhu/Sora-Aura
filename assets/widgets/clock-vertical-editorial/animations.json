@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "v_divider",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 1800,
+    "easing": "pulse",
+    "from": 0.45,
+    "to": 1.0,
+    "repeat": true
+  }
+]

@@ -1,0 +1,17 @@
+[package]
+id = "music-editorial-line"
+name_vi = "Trình phát Dòng Tạp Chí"
+name_en = "Editorial Line Music"
+description_vi = "Dòng thông tin bài hát tinh giản không nền, kết hợp thanh mảnh hiện đại."
+description_en = "Frameless single-line editorial now-playing strip with hairline progress indicator."
+category = "music"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 380
+default_height = 92
+min_width = 260
+min_height = 74
+legacy_kind = "music"
+legacy_template = "editorial_line"
+permissions = ["media"]

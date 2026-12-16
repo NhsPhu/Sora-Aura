@@ -1,0 +1,22 @@
+[
+  {
+    "target_layer": "track_title",
+    "property": "text",
+    "expr": "coalesce(media.title, 'No Track Playing')"
+  },
+  {
+    "target_layer": "track_artist",
+    "property": "text",
+    "expr": "coalesce(media.artist, 'Sora Aura Media')"
+  },
+  {
+    "target_layer": "track_progress",
+    "property": "progress_value",
+    "expr": "clamp(media.progress, 0, 1)"
+  },
+  {
+    "target_layer": "btn_toggle",
+    "property": "text",
+    "expr": "media.is_playing ? '❚❚' : '▶'"
+  }
+]

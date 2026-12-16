@@ -1,0 +1,17 @@
+[package]
+id = "clock-wide-day-quote"
+name_vi = "Đồng hồ Thứ Rộng & Câu Châm Ngôn"
+name_en = "Wide Day + Quote Clock"
+description_vi = "Dải chữ thứ trải rộng kèm giờ gọn và dòng châm ngôn tùy biến."
+description_en = "Wide-tracked weekday banner paired with compact time readout and custom desktop motto."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 440
+default_height = 136
+min_width = 300
+min_height = 100
+legacy_kind = "clock_calendar"
+legacy_template = "wide_day_quote"
+permissions = []

@@ -1,0 +1,17 @@
+[package]
+id = "sys-editorial-hud"
+name_vi = "Giám sát HUD Tạp Chí"
+name_en = "Editorial HUD Monitor"
+description_vi = "Chỉ số phần cứng tối giản không nền theo phong cách HUD kỹ thuật."
+description_en = "Frameless technical HUD readout displaying CPU, RAM, and GPU metrics cleanly."
+category = "system"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 340
+default_height = 108
+min_width = 240
+min_height = 84
+legacy_kind = "system_monitor"
+legacy_template = "editorial_hud"
+permissions = ["system-stats"]

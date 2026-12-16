@@ -1,0 +1,17 @@
+[package]
+id = "music-glass-card"
+name_vi = "Trình phát Thẻ Kính Mờ"
+name_en = "Glass Card Music"
+description_vi = "Thẻ trình phát nhạc kính mờ với ảnh bìa, thanh tiến trình và điều khiển nhanh."
+description_en = "Obsidian glass now-playing card with album artwork, progress bar, and transport hit zones."
+category = "music"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 340
+default_height = 124
+min_width = 260
+min_height = 100
+legacy_kind = "music"
+legacy_template = "glass_card"
+permissions = ["media"]

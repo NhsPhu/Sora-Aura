@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "bat_ring",
+    "property": "opacity",
+    "trigger": "hover",
+    "duration_ms": 180,
+    "easing": "ease_out",
+    "from": 0.85,
+    "to": 1.0,
+    "repeat": false
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "target_layer": "cpu_txt",
+    "property": "text",
+    "expr": "'CPU ' + fmt0(system.cpu_pct) + '%'"
+  },
+  {
+    "target_layer": "cpu_bar",
+    "property": "progress_value",
+    "expr": "clamp(system.cpu_pct / 100, 0, 1)"
+  },
+  {
+    "target_layer": "ram_txt",
+    "property": "text",
+    "expr": "'RAM ' + fmt0(system.ram_pct) + '%'"
+  },
+  {
+    "target_layer": "ram_bar",
+    "property": "progress_value",
+    "expr": "clamp(system.ram_pct / 100, 0, 1)"
+  },
+  {
+    "target_layer": "gpu_txt",
+    "property": "text",
+    "expr": "'GPU ' + fmt0(system.gpu_pct) + '%'"
+  },
+  {
+    "target_layer": "gpu_bar",
+    "property": "progress_value",
+    "expr": "clamp(system.gpu_pct / 100, 0, 1)"
+  }
+]

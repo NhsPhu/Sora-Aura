@@ -1,0 +1,17 @@
+[
+  {
+    "target_layer": "backdrop_time",
+    "property": "text",
+    "expr": "pad2(prop.use_24h ? time.hour : ((time.hour % 12) == 0 ? 12 : (time.hour % 12))) + ':' + pad2(time.minute)"
+  },
+  {
+    "target_layer": "script_day",
+    "property": "text",
+    "expr": "coalesce(date.weekday, 'Wednesday')"
+  },
+  {
+    "target_layer": "date_caption",
+    "property": "text",
+    "expr": "pad2(date.day) + ' ' + upper(coalesce(date.month_name, 'DECEMBER')) + ' ' + fmt0(date.year)"
+  }
+]

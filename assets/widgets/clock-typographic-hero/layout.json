@@ -1,0 +1,37 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 380,
+  "height": 140,
+  "children": [
+    {
+      "id": "hero_time",
+      "kind": "text",
+      "x": 0,
+      "y": 6,
+      "width": 380,
+      "height": 92,
+      "text": "09:42",
+      "font_size": 82.0,
+      "font_weight": 800,
+      "align": "center",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "hero_date",
+      "kind": "text",
+      "x": 0,
+      "y": 102,
+      "width": 380,
+      "height": 26,
+      "text": "WEDNESDAY, 16 DECEMBER",
+      "font_size": 14.0,
+      "font_weight": 500,
+      "align": "center",
+      "fill": "$accent"
+    }
+  ]
+}

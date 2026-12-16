@@ -1,0 +1,57 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 360,
+  "height": 128,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 128,
+      "radius": 18.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 128,
+      "shape": "rounded_rect",
+      "radius": 18.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "viz_chart",
+      "kind": "chart",
+      "x": 14,
+      "y": 14,
+      "width": 332,
+      "height": 92,
+      "chart_style": "bars",
+      "chart_source": "audio.bands",
+      "fill": "$accent",
+      "stroke": "$accent_secondary"
+    },
+    {
+      "id": "peak_bar",
+      "kind": "progress",
+      "x": 14,
+      "y": 114,
+      "width": 332,
+      "height": 4,
+      "progress_style": "bar",
+      "progress_value": 0.35,
+      "fill": "$accent"
+    }
+  ]
+}

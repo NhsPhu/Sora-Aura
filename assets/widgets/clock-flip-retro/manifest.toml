@@ -1,0 +1,17 @@
+[package]
+id = "clock-flip-retro"
+name_vi = "Đồng hồ Lật Cổ Điển"
+name_en = "Flip Retro Clock"
+description_vi = "Hai tấm thẻ lật số cổ điển tách đôi tinh tế mang cảm hứng bàn làm việc."
+description_en = "Split-flap inspired twin tile retro clock with crisp split hinge and tabular digits."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 320
+default_height = 146
+min_width = 220
+min_height = 104
+legacy_kind = "clock_calendar"
+legacy_template = "flip_retro"
+permissions = []

@@ -1,0 +1,51 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 440,
+  "height": 136,
+  "children": [
+    {
+      "id": "wide_weekday",
+      "kind": "text",
+      "x": 0,
+      "y": 6,
+      "width": 440,
+      "height": 46,
+      "text": "WEDNESDAY",
+      "font_size": 36.0,
+      "font_weight": 700,
+      "align": "center",
+      "fill": "$text_primary"
+    },
+    {
+      "id": "wide_meta",
+      "kind": "text",
+      "x": 0,
+      "y": 58,
+      "width": 440,
+      "height": 28,
+      "text": "09:42 · 16 DEC 2026",
+      "font_size": 16.0,
+      "font_weight": 600,
+      "align": "center",
+      "tabular": true,
+      "fill": "$accent"
+    },
+    {
+      "id": "quote_line",
+      "kind": "text",
+      "x": 20,
+      "y": 96,
+      "width": 400,
+      "height": 26,
+      "text": "Calm focus shapes remarkable craft.",
+      "font_size": 13.0,
+      "font_weight": 400,
+      "italic": true,
+      "align": "center",
+      "fill": "$text_muted"
+    }
+  ]
+}

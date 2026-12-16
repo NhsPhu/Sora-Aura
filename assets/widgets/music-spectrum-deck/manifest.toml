@@ -1,0 +1,17 @@
+[package]
+id = "music-spectrum-deck"
+name_vi = "Trình phát Kèm Phổ Âm"
+name_en = "Spectrum Deck Music"
+description_vi = "Trình phát nhạc kết hợp biểu đồ phổ tần âm thanh trực tiếp thời gian thực."
+description_en = "Now-playing deck integrated with a live audio spectrum bar chart and transport controls."
+category = "music"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 360
+default_height = 148
+min_width = 270
+min_height = 120
+legacy_kind = "music"
+legacy_template = "spectrum_deck"
+permissions = ["media", "audio"]

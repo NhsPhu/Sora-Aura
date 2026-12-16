@@ -1,0 +1,17 @@
+[package]
+id = "clock-vertical-editorial"
+name_vi = "Đồng hồ Dọc Tạp Chí"
+name_en = "Vertical Editorial Clock"
+description_vi = "Đồng hồ xếp dọc giờ trên phút dưới dành cho cạnh bên màn hình."
+description_en = "Stacked vertical hour-over-minute editorial timepiece tailored for screen edges."
+category = "clock"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 156
+default_height = 252
+min_width = 116
+min_height = 180
+legacy_kind = "clock_calendar"
+legacy_template = "vertical_editorial"
+permissions = []

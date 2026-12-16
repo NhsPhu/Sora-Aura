@@ -1,0 +1,17 @@
+[package]
+id = "timer-editorial-clock"
+name_vi = "Hẹn Giờ Tạp Chí Tối Giản"
+name_en = "Editorial Focus Timer"
+description_vi = "Bộ đếm chữ lớn không nền mang phong cách tạp chí tối giản."
+description_en = "Frameless editorial countdown typography with hairline progress bar and quiet controls."
+category = "productivity"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 300
+default_height = 126
+min_width = 220
+min_height = 96
+legacy_kind = "countdown_timer"
+legacy_template = "editorial_clock"
+permissions = []

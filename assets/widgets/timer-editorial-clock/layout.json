@@ -1,0 +1,76 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 300,
+  "height": 126,
+  "children": [
+    {
+      "id": "timer_label",
+      "kind": "text",
+      "x": 8,
+      "y": 6,
+      "width": 284,
+      "height": 18,
+      "text": "DEEP WORK",
+      "font_size": 11.0,
+      "font_weight": 700,
+      "align": "center",
+      "fill": "$accent"
+    },
+    {
+      "id": "timer_readout",
+      "kind": "text",
+      "x": 8,
+      "y": 26,
+      "width": 284,
+      "height": 62,
+      "text": "25:00",
+      "font_size": 54.0,
+      "font_weight": 700,
+      "align": "center",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "timer_bar",
+      "kind": "progress",
+      "x": 24,
+      "y": 92,
+      "width": 252,
+      "height": 3,
+      "progress_style": "bar",
+      "progress_value": 0.7,
+      "fill": "$accent"
+    },
+    {
+      "id": "btn_toggle",
+      "kind": "hit_zone",
+      "x": 76,
+      "y": 100,
+      "width": 68,
+      "height": 22,
+      "action": "timer.toggle",
+      "text": "Start",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "center",
+      "fill": "$text_primary"
+    },
+    {
+      "id": "btn_reset",
+      "kind": "hit_zone",
+      "x": 156,
+      "y": 100,
+      "width": 68,
+      "height": 22,
+      "action": "timer.reset",
+      "text": "Reset",
+      "font_size": 12.0,
+      "font_weight": 500,
+      "align": "center",
+      "fill": "$text_muted"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[package]
+id = "music-compact-pill"
+name_vi = "Trình phát Viên Thuốc Gọn"
+name_en = "Compact Pill Music"
+description_vi = "Thanh viên thuốc siêu gọn hiển thị bài hát đang phát và nút phát/tạm dừng."
+description_en = "Ultra-compact floating pill displaying active track metadata and quick playback toggle."
+category = "music"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 300
+default_height = 62
+min_width = 220
+min_height = 52
+legacy_kind = "music"
+legacy_template = "compact_pill"
+permissions = ["media"]

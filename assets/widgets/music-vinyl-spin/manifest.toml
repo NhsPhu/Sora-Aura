@@ -1,0 +1,17 @@
+[package]
+id = "music-vinyl-spin"
+name_vi = "Trình phát Đĩa Than Xoay"
+name_en = "Vinyl Spin Music"
+description_vi = "Đĩa than xoay theo nhịp phát nhạc kèm ảnh bìa tròn và nút điều khiển."
+description_en = "Rotating vinyl disc presentation with circular cover artwork and transport controls."
+category = "music"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 336
+default_height = 132
+min_width = 250
+min_height = 110
+legacy_kind = "music"
+legacy_template = "vinyl_spin"
+permissions = ["media"]

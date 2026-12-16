@@ -1,0 +1,100 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 340,
+  "height": 108,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 340,
+      "height": 108,
+      "radius": 16.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 340,
+      "height": 108,
+      "shape": "rounded_rect",
+      "radius": 16.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "timer_label",
+      "kind": "text",
+      "x": 18,
+      "y": 14,
+      "width": 170,
+      "height": 20,
+      "text": "Focus Session",
+      "font_size": 13.0,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$text_primary"
+    },
+    {
+      "id": "timer_readout",
+      "kind": "text",
+      "x": 196,
+      "y": 12,
+      "width": 126,
+      "height": 36,
+      "text": "25:00",
+      "font_size": 30.0,
+      "font_weight": 800,
+      "align": "right",
+      "tabular": true,
+      "fill": "$accent"
+    },
+    {
+      "id": "timer_bar",
+      "kind": "progress",
+      "x": 18,
+      "y": 56,
+      "width": 304,
+      "height": 8,
+      "progress_style": "bar",
+      "progress_value": 0.65,
+      "fill": "$accent"
+    },
+    {
+      "id": "btn_toggle",
+      "kind": "hit_zone",
+      "x": 18,
+      "y": 72,
+      "width": 72,
+      "height": 24,
+      "action": "timer.toggle",
+      "text": "Start",
+      "font_size": 12.0,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$accent"
+    },
+    {
+      "id": "btn_reset",
+      "kind": "hit_zone",
+      "x": 102,
+      "y": 72,
+      "width": 72,
+      "height": 24,
+      "action": "timer.reset",
+      "text": "Reset",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "left",
+      "fill": "$text_muted"
+    }
+  ]
+}

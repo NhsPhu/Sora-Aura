@@ -1,0 +1,27 @@
+[
+  {
+    "target_layer": "timer_ring",
+    "property": "progress_value",
+    "expr": "clamp(timer.progress, 0, 1)"
+  },
+  {
+    "target_layer": "timer_readout",
+    "property": "text",
+    "expr": "pad2(floor(timer.remaining_sec / 60)) + ':' + pad2(floor(timer.remaining_sec % 60))"
+  },
+  {
+    "target_layer": "timer_label",
+    "property": "text",
+    "expr": "coalesce(timer.label, 'Focus Session')"
+  },
+  {
+    "target_layer": "timer_mode",
+    "property": "text",
+    "expr": "upper(coalesce(prop.mode, 'pomodoro'))"
+  },
+  {
+    "target_layer": "btn_toggle",
+    "property": "text",
+    "expr": "timer.running ? 'Pause' : 'Start'"
+  }
+]

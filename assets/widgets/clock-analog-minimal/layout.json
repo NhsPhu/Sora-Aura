@@ -1,0 +1,89 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 220,
+  "height": 220,
+  "children": [
+    {
+      "id": "dial_bg",
+      "kind": "shape",
+      "x": 8,
+      "y": 8,
+      "width": 204,
+      "height": 204,
+      "shape": "ellipse",
+      "fill": "$bg_top",
+      "stroke": "#FFFFFF26",
+      "stroke_width": 1.5
+    },
+    {
+      "id": "tick_ring",
+      "kind": "shape",
+      "x": 16,
+      "y": 16,
+      "width": 188,
+      "height": 188,
+      "shape": "tick_ring",
+      "stroke": "$text_muted",
+      "stroke_width": 1.5
+    },
+    {
+      "id": "date_badge",
+      "kind": "text",
+      "x": 70,
+      "y": 146,
+      "width": 80,
+      "height": 20,
+      "text": "16 DEC",
+      "font_size": 11.0,
+      "font_weight": 600,
+      "align": "center",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "hour_needle",
+      "kind": "shape",
+      "x": 108,
+      "y": 56,
+      "width": 4,
+      "height": 58,
+      "shape": "needle",
+      "fill": "$text_primary",
+      "rotation_deg": 300.0
+    },
+    {
+      "id": "minute_needle",
+      "kind": "shape",
+      "x": 109,
+      "y": 34,
+      "width": 2.5,
+      "height": 78,
+      "shape": "needle",
+      "fill": "$text_primary",
+      "rotation_deg": 60.0
+    },
+    {
+      "id": "second_needle",
+      "kind": "shape",
+      "x": 109.5,
+      "y": 28,
+      "width": 1.5,
+      "height": 86,
+      "shape": "needle",
+      "fill": "$accent",
+      "rotation_deg": 180.0
+    },
+    {
+      "id": "center_cap",
+      "kind": "shape",
+      "x": 105,
+      "y": 105,
+      "width": 10,
+      "height": 10,
+      "shape": "ellipse",
+      "fill": "$accent"
+    }
+  ]
+}

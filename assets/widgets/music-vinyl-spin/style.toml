@@ -1,0 +1,16 @@
+[style]
+card_style = "frosted_glass"
+palette = "vinyl_aurora"
+font_family = "Segoe UI"
+mono_font = "Cascadia Mono"
+radius = 20.0
+border_width = 1.0
+shadow_alpha = 0.28
+blur_strength = 14.0
+density = "balanced"
+bg_top = "#141A26D9"
+bg_bottom = "#0B101AE6"
+accent = "#5BC0FF"
+accent_secondary = "#A78BFA"
+text_primary = "#F4F8FF"
+text_muted = "#9BA8BF"

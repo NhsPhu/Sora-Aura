@@ -1,0 +1,27 @@
+[
+  {
+    "target_layer": "hour_needle",
+    "property": "rotation_deg",
+    "expr": "((time.hour % 12) + time.minute / 60) * 30"
+  },
+  {
+    "target_layer": "minute_needle",
+    "property": "rotation_deg",
+    "expr": "(time.minute + time.second / 60) * 6"
+  },
+  {
+    "target_layer": "second_needle",
+    "property": "rotation_deg",
+    "expr": "time.second * 6"
+  },
+  {
+    "target_layer": "second_needle",
+    "property": "visible",
+    "expr": "prop.show_seconds"
+  },
+  {
+    "target_layer": "date_badge",
+    "property": "text",
+    "expr": "pad2(date.day) + ' ' + upper(substr(coalesce(date.month_name, 'DEC'), 0, 3))"
+  }
+]

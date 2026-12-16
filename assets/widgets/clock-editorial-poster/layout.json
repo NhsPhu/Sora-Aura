@@ -1,0 +1,62 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 340,
+  "height": 168,
+  "children": [
+    {
+      "id": "kicker",
+      "kind": "text",
+      "x": 12,
+      "y": 10,
+      "width": 316,
+      "height": 20,
+      "text": "ISSUE · DECEMBER 2026",
+      "font_size": 11.0,
+      "font_weight": 600,
+      "align": "left",
+      "fill": "$accent"
+    },
+    {
+      "id": "hairline_top",
+      "kind": "shape",
+      "x": 12,
+      "y": 34,
+      "width": 316,
+      "height": 1,
+      "shape": "line",
+      "stroke": "#FFFFFF44",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "poster_time",
+      "kind": "text",
+      "x": 12,
+      "y": 42,
+      "width": 316,
+      "height": 84,
+      "text": "09:42",
+      "font_size": 72.0,
+      "font_weight": 700,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "poster_sub",
+      "kind": "text",
+      "x": 12,
+      "y": 132,
+      "width": 316,
+      "height": 22,
+      "text": "Wednesday · Day 16",
+      "font_size": 14.0,
+      "font_weight": 400,
+      "italic": true,
+      "align": "left",
+      "fill": "$text_muted"
+    }
+  ]
+}

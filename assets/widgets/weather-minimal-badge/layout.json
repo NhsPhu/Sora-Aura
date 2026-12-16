@@ -1,0 +1,71 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 216,
+  "height": 74,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 216,
+      "height": 74,
+      "radius": 24.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 216,
+      "height": 74,
+      "shape": "rounded_rect",
+      "radius": 24.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "weather_dot",
+      "kind": "shape",
+      "x": 16,
+      "y": 21,
+      "width": 32,
+      "height": 32,
+      "shape": "ellipse",
+      "fill": "$accent_secondary"
+    },
+    {
+      "id": "temp_badge",
+      "kind": "text",
+      "x": 58,
+      "y": 12,
+      "width": 144,
+      "height": 28,
+      "text": "26°C",
+      "font_size": 22.0,
+      "font_weight": 800,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "city_cond",
+      "kind": "text",
+      "x": 58,
+      "y": 42,
+      "width": 144,
+      "height": 18,
+      "text": "Hanoi · Clear",
+      "font_size": 11.5,
+      "font_weight": 500,
+      "align": "left",
+      "fill": "$text_muted"
+    }
+  ]
+}

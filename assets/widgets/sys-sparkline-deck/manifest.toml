@@ -1,0 +1,17 @@
+[package]
+id = "sys-sparkline-deck"
+name_vi = "Giám sát Biểu đồ Sparkline"
+name_en = "Sparkline Deck Monitor"
+description_vi = "Bảng theo dõi CPU, RAM và GPU với biểu đồ đường sparkline trực quan."
+description_en = "CPU, RAM, and GPU telemetry card featuring a live sparkline chart and progress bars."
+category = "system"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 330
+default_height = 152
+min_width = 250
+min_height = 120
+legacy_kind = "system_monitor"
+legacy_template = "sparkline_deck"
+permissions = ["system-stats"]

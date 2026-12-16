@@ -1,0 +1,17 @@
+[
+  {
+    "target_layer": "wide_weekday",
+    "property": "text",
+    "expr": "upper(coalesce(date.weekday, 'WEDNESDAY'))"
+  },
+  {
+    "target_layer": "wide_meta",
+    "property": "text",
+    "expr": "pad2(prop.use_24h ? time.hour : ((time.hour % 12) == 0 ? 12 : (time.hour % 12))) + ':' + pad2(time.minute) + ' · ' + pad2(date.day) + ' ' + upper(coalesce(date.month_name, 'DEC'))"
+  },
+  {
+    "target_layer": "quote_line",
+    "property": "text",
+    "expr": "coalesce(prop.quote, 'Calm focus shapes remarkable craft.')"
+  }
+]

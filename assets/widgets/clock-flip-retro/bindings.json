@@ -1,0 +1,17 @@
+[
+  {
+    "target_layer": "hour_text",
+    "property": "text",
+    "expr": "pad2(prop.use_24h ? time.hour : ((time.hour % 12) == 0 ? 12 : (time.hour % 12)))"
+  },
+  {
+    "target_layer": "min_text",
+    "property": "text",
+    "expr": "pad2(time.minute)"
+  },
+  {
+    "target_layer": "date_strip",
+    "property": "text",
+    "expr": "upper(coalesce(date.weekday, 'WEDNESDAY')) + ' · ' + pad2(date.day) + ' ' + upper(coalesce(date.month_name, 'DEC'))"
+  }
+]

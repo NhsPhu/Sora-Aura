@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "hud_rule",
+    "property": "opacity",
+    "trigger": "time",
+    "duration_ms": 3000,
+    "easing": "ease_in_out",
+    "from": 0.35,
+    "to": 0.85,
+    "repeat": true
+  }
+]

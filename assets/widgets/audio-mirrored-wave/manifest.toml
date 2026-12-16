@@ -1,0 +1,17 @@
+[package]
+id = "audio-mirrored-wave"
+name_vi = "Sóng Âm Đối Xứng"
+name_en = "Mirrored Wave Visualizer"
+description_vi = "Dải sóng đối xứng hai chiều cân bằng theo trục giữa."
+description_en = "Symmetrical mirrored waveform expanding from a central horizon axis."
+category = "audio_visualizer"
+author = "Sora Aura"
+version = "1.0.0"
+license = "MIT OR Apache-2.0"
+default_width = 380
+default_height = 128
+min_width = 240
+min_height = 84
+legacy_kind = "audio_visualizer"
+legacy_template = "mirrored_wave"
+permissions = ["audio"]

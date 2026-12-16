@@ -1,0 +1,47 @@
+[
+  {
+    "target_layer": "cpu_ring",
+    "property": "progress_value",
+    "expr": "clamp(system.cpu_pct / 100, 0, 1)"
+  },
+  {
+    "target_layer": "cpu_pct_text",
+    "property": "text",
+    "expr": "fmt0(system.cpu_pct) + '%'"
+  },
+  {
+    "target_layer": "ram_ring",
+    "property": "progress_value",
+    "expr": "clamp(system.ram_pct / 100, 0, 1)"
+  },
+  {
+    "target_layer": "ram_pct_text",
+    "property": "text",
+    "expr": "fmt0(system.ram_pct) + '%'"
+  },
+  {
+    "target_layer": "gpu_ring",
+    "property": "progress_value",
+    "expr": "clamp(system.gpu_pct / 100, 0, 1)"
+  },
+  {
+    "target_layer": "gpu_pct_text",
+    "property": "text",
+    "expr": "fmt0(system.gpu_pct) + '%'"
+  },
+  {
+    "target_layer": "gpu_ring",
+    "property": "visible",
+    "expr": "prop.show_gpu"
+  },
+  {
+    "target_layer": "gpu_pct_text",
+    "property": "visible",
+    "expr": "prop.show_gpu"
+  },
+  {
+    "target_layer": "gpu_caption",
+    "property": "visible",
+    "expr": "prop.show_gpu"
+  }
+]

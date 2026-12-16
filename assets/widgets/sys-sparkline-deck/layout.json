@@ -1,0 +1,123 @@
+{
+  "id": "root",
+  "kind": "group",
+  "x": 0,
+  "y": 0,
+  "width": 330,
+  "height": 152,
+  "children": [
+    {
+      "id": "bg_gradient",
+      "kind": "gradient",
+      "x": 0,
+      "y": 0,
+      "width": 330,
+      "height": 152,
+      "radius": 18.0,
+      "gradient_start": "$bg_top",
+      "gradient_end": "$bg_bottom",
+      "gradient_angle": 135.0
+    },
+    {
+      "id": "bg_border",
+      "kind": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 330,
+      "height": 152,
+      "shape": "rounded_rect",
+      "radius": 18.0,
+      "stroke": "#FFFFFF22",
+      "stroke_width": 1.0
+    },
+    {
+      "id": "header_label",
+      "kind": "text",
+      "x": 16,
+      "y": 12,
+      "width": 160,
+      "height": 20,
+      "text": "SYSTEM TELEMETRY",
+      "font_size": 11.0,
+      "font_weight": 700,
+      "align": "left",
+      "fill": "$text_muted"
+    },
+    {
+      "id": "cpu_value",
+      "kind": "text",
+      "x": 190,
+      "y": 10,
+      "width": 124,
+      "height": 24,
+      "text": "CPU 32%",
+      "font_size": 14.0,
+      "font_weight": 700,
+      "align": "right",
+      "tabular": true,
+      "fill": "$accent"
+    },
+    {
+      "id": "cpu_sparkline",
+      "kind": "chart",
+      "x": 16,
+      "y": 38,
+      "width": 298,
+      "height": 48,
+      "chart_style": "sparkline",
+      "chart_source": "system.cpu_history",
+      "fill": "$accent",
+      "stroke": "$accent"
+    },
+    {
+      "id": "ram_label",
+      "kind": "text",
+      "x": 16,
+      "y": 94,
+      "width": 140,
+      "height": 18,
+      "text": "RAM 58%",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "left",
+      "tabular": true,
+      "fill": "$text_primary"
+    },
+    {
+      "id": "gpu_label",
+      "kind": "text",
+      "x": 170,
+      "y": 94,
+      "width": 144,
+      "height": 18,
+      "text": "GPU 41%",
+      "font_size": 12.0,
+      "font_weight": 600,
+      "align": "right",
+      "tabular": true,
+      "fill": "$accent_secondary"
+    },
+    {
+      "id": "ram_bar",
+      "kind": "progress",
+      "x": 16,
+      "y": 118,
+      "width": 140,
+      "height": 8,
+      "progress_style": "bar",
+      "progress_value": 0.58,
+      "fill": "$accent"
+    },
+    {
+      "id": "gpu_bar",
+      "kind": "progress",
+      "x": 174,
+      "y": 118,
+      "width": 140,
+      "height": 8,
+      "progress_style": "bar",
+      "progress_value": 0.41,
+      "fill": "$accent_secondary"
+    }
+  ]
+}

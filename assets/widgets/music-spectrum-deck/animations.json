@@ -1,0 +1,12 @@
+[
+  {
+    "target_layer": "mini_spectrum",
+    "property": "opacity",
+    "trigger": "audio",
+    "duration_ms": 220,
+    "easing": "ease_out",
+    "from": 0.6,
+    "to": 1.0,
+    "repeat": false
+  }
+]
