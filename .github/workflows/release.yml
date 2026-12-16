@@ -47,13 +47,16 @@ jobs:
       - name: Run Clippy (deny all warnings)
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
+      - name: Install cargo-deny, cargo-audit & cargo-cyclonedx
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-audit,cargo-cyclonedx
+
       - name: Run cargo-deny
-        uses: EmbarkStudios/cargo-deny-action@v2
+        run: cargo deny check
 
       - name: Run cargo-audit
-        uses: rustsec/audit-check@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+        run: cargo audit
 
       - name: Ensure Inno Setup 6 (ISCC.exe) is installed
         run: |
@@ -120,7 +123,6 @@ jobs:
 
       - name: Generate CycloneDX SBOM
         run: |
-          cargo install cargo-cyclonedx --locked
           cargo cyclonedx --format json --override-filename sora-aura-sbom
           $sbomSrc = if (Test-Path -LiteralPath "sora-aura-sbom.cdx.json") {
             "sora-aura-sbom.cdx.json"
