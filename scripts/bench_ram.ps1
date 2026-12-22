@@ -24,9 +24,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$daemonExe = Join-Path $InstallDir "SoraAuraDaemon.exe"
-$cliExe    = Join-Path $InstallDir "SoraAuraCli.exe"
-$uiExe     = Join-Path $InstallDir "SoraAura.exe"
+$binRoot   = if (Test-Path (Join-Path $InstallDir "bin\SoraAuraDaemon.exe")) { Join-Path $InstallDir "bin" } else { $InstallDir }
+$daemonExe = Join-Path $binRoot "SoraAuraDaemon.exe"
+$cliExe    = Join-Path $binRoot "SoraAuraCli.exe"
+$uiExe     = Join-Path $binRoot "SoraAura.exe"
 $shaderDir = Join-Path $InstallDir "assets\shaders"
 
 foreach ($f in @($daemonExe, $cliExe, $uiExe)) {
@@ -208,7 +209,8 @@ try {
         $spawnedPids.Add($liveProc.Id)
 
         $null = Wait-ForDaemonPipe -PipeName $livePipe -TimeoutMs 8000
-        Start-Sleep -Milliseconds 400
+        # Allow t+3s startup working-set trim to run before sampling steady-state Live Idle RAM
+        Start-Sleep -Milliseconds 3400
         $liveIdleMem = Get-ProcMemMB -ProcessId $liveProc.Id
         $liveIdleStatus = (Measure-CliCommand -Arguments @("--pipe", $livePipe, "status", "--json")).Output | ConvertFrom-Json
         Write-Host ("  Attach Strategy         : {0} ({1} monitor(s))" -f $liveIdleStatus.telemetry.data.attach_strategy, $liveIdleStatus.state.data.monitors.Count)
@@ -259,9 +261,10 @@ try {
         $spawnedPids.Add($uiProc.Id)
 
         $uiSw = [System.Diagnostics.Stopwatch]::StartNew()
+        $uiHwnd = 0
         while ($uiSw.ElapsedMilliseconds -lt 6000 -and -not $uiProc.HasExited) {
-            $uiProc.Refresh()
-            if ($uiProc.MainWindowHandle -ne 0) {
+            $uiHwnd = [int64](python -B -c "import ctypes; print(ctypes.windll.user32.FindWindowW(None, 'Sora Aura') or 0)").Trim()
+            if ($uiHwnd -ne 0) {
                 break
             }
             Start-Sleep -Milliseconds 100
@@ -272,17 +275,24 @@ try {
         }
 
         $uiMem = Get-ProcMemMB -ProcessId $uiProc.Id
-        Write-Host ("  UI Window Title         : '{0}'" -f $uiProc.MainWindowTitle)
+        Write-Host ("  UI Window Handle        : 0x{0:X} ('Sora Aura')" -f $uiHwnd)
         Write-Host ("  UI Open RAM             : Private = {0:N2} MB | WorkingSet = {1:N2} MB" -f $uiMem.PrivateMB, $uiMem.WorkingSetMB)
 
-        $closedGracefully = $uiProc.CloseMainWindow()
+        if ($uiHwnd -ne 0) {
+            $null = python -B -c "import ctypes, sys; ctypes.windll.user32.PostMessageW(int(sys.argv[1]), 0x0010, 0, 0)" $uiHwnd
+        } else {
+            $null = $uiProc.CloseMainWindow()
+        }
         if (-not $uiProc.WaitForExit(5000)) {
             $uiProc.Kill()
             $uiProc.WaitForExit(3000) | Out-Null
             Write-Host "  UI Close                : Forced terminate after 5s timeout" -ForegroundColor DarkYellow
         } else {
-            Write-Host ("  UI Clean Close          : CloseMainWindow={0}, ExitCode={1} -> 0.0 MB RAM" -f $closedGracefully, $uiProc.ExitCode)
+            Write-Host ("  UI Clean Close          : WM_CLOSE -> ExitCode={0} -> 0.0 MB RAM" -f $uiProc.ExitCode)
         }
+        # Cleanly stop the companion daemon auto-started by SoraAura.exe on the default pipe
+        $null = Measure-CliCommand -Arguments @("quit")
+        Start-Sleep -Milliseconds 500
         Write-Host ""
     }
 

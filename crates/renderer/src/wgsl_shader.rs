@@ -1,5 +1,5 @@
-//! Lazily initialized `wgpu 30.0.2` (DX12 only, `PowerPreference::LowPower` default) WGSL shader
-//! wallpaper backend (`architecture.md` §1.3 Decision 2, §2, §4.2, §8.1).
+//! Lazily initialized `wgpu 30.0.2` (DX12 only, `PowerPreference::None` primary display-adapter
+//! affinity default) WGSL shader wallpaper backend (`architecture.md` §1.3 Decision 2, §2, §4.2, §8.1).
 
 use std::borrow::Cow;
 use std::num::NonZeroIsize;
@@ -265,9 +265,10 @@ fn acquire_shared_context_and_surface(
 
     let power_preference = match gpu_pref {
         GpuPreference::HighPerformance => wgpu::PowerPreference::HighPerformance,
-        GpuPreference::AutoLowPower | GpuPreference::AdapterLuid(_) => {
-            wgpu::PowerPreference::LowPower
-        }
+        // `PowerPreference::None` preserves DXGI `EnumAdapters1(0)` (primary desktop-driving GPU),
+        // keeping sleeping dGPUs in D3cold on Hybrid laptops while preventing unconnected secondary
+        // CPU iGPUs from being woken on MUX laptops and desktop PCs.
+        GpuPreference::AutoLowPower | GpuPreference::AdapterLuid(_) => wgpu::PowerPreference::None,
     };
 
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {

@@ -377,10 +377,13 @@ impl<H: DesktopHost> DaemonEngine<H> {
             .ensure_bundled_wallpapers(&paths.bundled_shaders_dir())
             .map_err(|e| format!("failed to seed bundled starter shaders: {e}"))?;
 
-        let config = load_config(&paths.settings_path()).unwrap_or_else(|err| {
+        let mut config = load_config(&paths.settings_path()).unwrap_or_else(|err| {
             tracing::warn!(error = %err, "failed to load settings.json; falling back to defaults");
             PersistedConfig::default()
         });
+        if config.settings.taskbar.heal_enabled_normal_trap() {
+            let _ = save_config_atomic(&paths.settings_path(), &config);
+        }
 
         let thumb_max_bytes = u64::from(config.settings.thumbnail_cache_max_mb.max(16)) * 1024 * 1024;
         let thumb_cache = ThumbCache::new(paths.thumbs_dir(), thumb_max_bytes);
@@ -737,7 +740,9 @@ impl<H: DesktopHost> DaemonEngine<H> {
             }
             IpcRequest::UpdateTaskbar { taskbar, widget } => {
                 if let Some(tb) = taskbar {
-                    self.config.settings.taskbar = tb.clamped();
+                    let mut cleaned = tb.clamped();
+                    let _ = cleaned.heal_enabled_normal_trap();
+                    self.config.settings.taskbar = cleaned;
                 }
                 if let Some(w) = widget {
                     self.config.settings.taskbar_widget = w.clamped();
@@ -877,9 +882,10 @@ impl<H: DesktopHost> DaemonEngine<H> {
             }
             TrayAction::ToggleTaskbarEnabled => {
                 let mut tb = self.config.settings.taskbar.clone();
-                tb.enabled = !tb.enabled;
-                if tb.enabled && tb.desktop.style == rwe_core::TaskbarStyle::Normal {
-                    tb.desktop.style = rwe_core::TaskbarStyle::Acrylic;
+                if tb.enabled {
+                    tb.enabled = false;
+                } else {
+                    tb.activate(true);
                 }
                 let _ = self.handle_request(IpcRequest::UpdateTaskbar {
                     taskbar: Some(tb.clamped()),
@@ -888,8 +894,26 @@ impl<H: DesktopHost> DaemonEngine<H> {
             }
             TrayAction::SetTaskbarStyle(style) => {
                 let mut tb = self.config.settings.taskbar.clone();
-                tb.enabled = style != rwe_core::TaskbarStyle::Normal;
-                tb.desktop.style = style;
+                if style == rwe_core::TaskbarStyle::Normal {
+                    tb.enabled = false;
+                } else {
+                    let was_enabled = tb.enabled;
+                    tb.desktop.style = style;
+                    match style {
+                        rwe_core::TaskbarStyle::Clear => tb.desktop.color_rgba[3] = 0,
+                        rwe_core::TaskbarStyle::Acrylic if tb.desktop.color_rgba[3] < 24 => {
+                            tb.desktop.color_rgba[3] = 160;
+                        }
+                        rwe_core::TaskbarStyle::Blur if tb.desktop.color_rgba[3] == 0 => {
+                            tb.desktop.color_rgba[3] = 128;
+                        }
+                        rwe_core::TaskbarStyle::Opaque if tb.desktop.color_rgba[3] < 180 => {
+                            tb.desktop.color_rgba[3] = 235;
+                        }
+                        _ => {}
+                    }
+                    tb.activate(!was_enabled);
+                }
                 let _ = self.handle_request(IpcRequest::UpdateTaskbar {
                     taskbar: Some(tb.clamped()),
                     widget: None,
@@ -898,7 +922,6 @@ impl<H: DesktopHost> DaemonEngine<H> {
             TrayAction::RestoreStockTaskbar => {
                 let mut tb = self.config.settings.taskbar.clone();
                 tb.enabled = false;
-                tb.desktop.style = rwe_core::TaskbarStyle::Normal;
                 let _ = self.handle_request(IpcRequest::UpdateTaskbar {
                     taskbar: Some(tb.clamped()),
                     widget: None,
@@ -3367,7 +3390,7 @@ mod tests {
         match engine.handle_request(IpcRequest::CheckForUpdates { repo_slug: None }) {
             IpcResponse::UpdateInfo(res) => {
                 assert_eq!(res.status, rwe_core::UpdateCheckStatus::NotConfigured);
-                assert_eq!(res.current_version, "1.0.0");
+                assert_eq!(res.current_version, rwe_core::APP_VERSION);
             }
             other => panic!("expected UpdateInfo, got {other:?}"),
         }
@@ -3392,7 +3415,12 @@ mod tests {
 
         engine.handle_tray_action(TrayAction::RestoreStockTaskbar);
         assert!(!engine.taskbar_settings().enabled);
-        assert_eq!(engine.taskbar_settings().desktop.style, rwe_core::TaskbarStyle::Normal);
+        assert_eq!(engine.taskbar_settings().desktop.style, rwe_core::TaskbarStyle::Acrylic);
+
+        engine.handle_tray_action(TrayAction::ToggleTaskbarEnabled);
+        assert!(engine.taskbar_settings().enabled);
+        assert_eq!(engine.taskbar_settings().desktop.style, rwe_core::TaskbarStyle::Acrylic);
+        engine.handle_tray_action(TrayAction::RestoreStockTaskbar);
 
         engine.handle_tray_action(TrayAction::ApplyWidgetPreset("sora_classic"));
         assert!(engine.desktop_widgets_settings().instances.iter().any(|i| i.enabled));

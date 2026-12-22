@@ -1793,7 +1793,9 @@ unsafe extern "system" fn tray_menu_wnd_proc(
             let mut ps = PAINTSTRUCT::default();
             let hdc = unsafe { BeginPaint(hwnd, &mut ps) };
             TRAY_MENU_RT.with(|cell| {
-                let mut rt = cell.borrow_mut();
+                let Ok(mut rt) = cell.try_borrow_mut() else {
+                    return;
+                };
                 if rt.renderer.is_none() {
                     rt.renderer = MenuD2dRenderer::create().ok();
                 }

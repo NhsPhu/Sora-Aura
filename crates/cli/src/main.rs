@@ -1260,7 +1260,8 @@ fn execute_taskbar_command(
         }
         TaskbarCliAction::Enable => {
             let mut tb = fetch_current_taskbar_settings(client)?.0;
-            tb.enabled = true;
+            tb.activate(true);
+            tb = tb.clamped();
             unwrap_ok_response(client.call(IpcRequest::UpdateTaskbar {
                 taskbar: Some(tb.clone()),
                 widget: None,
@@ -1281,10 +1282,29 @@ fn execute_taskbar_command(
         }
         TaskbarCliAction::Style { style, color_rgba } => {
             let mut tb = fetch_current_taskbar_settings(client)?.0;
-            tb.enabled = style != TaskbarStyle::Normal;
-            tb.desktop.style = style;
-            if let Some(rgba) = color_rgba {
-                tb.desktop.color_rgba = rgba;
+            if style == TaskbarStyle::Normal {
+                tb.enabled = false;
+            } else {
+                let was_enabled = tb.enabled;
+                tb.desktop.style = style;
+                if let Some(rgba) = color_rgba {
+                    tb.desktop.color_rgba = rgba;
+                } else {
+                    match style {
+                        TaskbarStyle::Clear => tb.desktop.color_rgba[3] = 0,
+                        TaskbarStyle::Acrylic if tb.desktop.color_rgba[3] < 24 => {
+                            tb.desktop.color_rgba[3] = 160;
+                        }
+                        TaskbarStyle::Blur if tb.desktop.color_rgba[3] == 0 => {
+                            tb.desktop.color_rgba[3] = 128;
+                        }
+                        TaskbarStyle::Opaque if tb.desktop.color_rgba[3] < 180 => {
+                            tb.desktop.color_rgba[3] = 235;
+                        }
+                        _ => {}
+                    }
+                }
+                tb.activate(!was_enabled);
             }
             tb = tb.clamped();
             unwrap_ok_response(client.call(IpcRequest::UpdateTaskbar {
@@ -1293,7 +1313,9 @@ fn execute_taskbar_command(
             })?)?;
             Ok(format!(
                 "Taskbar style set to `{}` (enabled={}, rgba={:?}).",
-                tb.desktop.style, tb.enabled, tb.desktop.color_rgba
+                if tb.enabled { tb.desktop.style } else { TaskbarStyle::Normal },
+                tb.enabled,
+                tb.desktop.color_rgba
             ))
         }
         TaskbarCliAction::Widget {

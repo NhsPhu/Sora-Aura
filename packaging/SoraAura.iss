@@ -3,10 +3,10 @@
 ; system-wide override dialog via PrivilegesRequiredOverridesAllowed=dialog.
 ;
 ; Build directly with:
-;   iscc /DMyAppVersion=1.0.0 /DSourceDir="..\dist\SoraAura-v1.0.0-win64-portable" /DOutputDir="..\dist" packaging\SoraAura.iss
+;   iscc /DMyAppVersion=1.1.0 /DSourceDir="..\dist\SoraAura-v1.1.0-win64-portable" /DOutputDir="..\dist" packaging\SoraAura.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.1.0"
 #endif
 
 #ifndef SourceDir

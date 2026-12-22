@@ -30,44 +30,45 @@ pub const fn with_alpha(mut color: D2D1_COLOR_F, alpha: f32) -> D2D1_COLOR_F {
     color
 }
 
-/// Resolves one of the 6 curated Sora Aura widget accent palettes.
+/// Resolves one of the 6 curated Sora Aura refined widget accent palettes
+/// (calm, pearl-satin luxury tones — zero harsh AI neon).
 pub const fn resolve_widget_palette(theme: WidgetAccentTheme) -> WidgetPalette {
     match theme {
         WidgetAccentTheme::AuraIce => WidgetPalette {
-            primary: rgba_f(41, 108, 255, 1.0),      // #296CFF Electric Blue
-            secondary: rgba_f(140, 231, 255, 1.0),   // #8CE7FF Ice Cyan
-            glow: rgba_f(45, 183, 242, 0.90),        // #2DB7F2 Hover Cyan
-            subtle_tint: rgba_f(41, 108, 255, 0.16), // Soft Electric tint
+            primary: rgba_f(91, 135, 245, 1.0),      // #5B87F5 Soft Sapphire
+            secondary: rgba_f(207, 224, 255, 1.0),   // #CFE0FF Mist Pearl
+            glow: rgba_f(139, 180, 255, 0.85),       // #8BB4FF Soft Sky
+            subtle_tint: rgba_f(91, 135, 245, 0.14),
         },
         WidgetAccentTheme::CyberViolet => WidgetPalette {
-            primary: rgba_f(124, 58, 237, 1.0),      // #7C3AED Royal Violet
-            secondary: rgba_f(232, 121, 249, 1.0),   // #E879F9 Orchid Neon
-            glow: rgba_f(192, 132, 252, 0.90),       // #C084FC Violet Glow
-            subtle_tint: rgba_f(124, 58, 237, 0.16),
+            primary: rgba_f(139, 124, 246, 1.0),     // #8B7CF6 Soft Iris
+            secondary: rgba_f(223, 200, 255, 1.0),   // #DFC8FF Lilac Silk
+            glow: rgba_f(183, 166, 250, 0.85),       // #B7A6FA Violet Mist
+            subtle_tint: rgba_f(139, 124, 246, 0.14),
         },
         WidgetAccentTheme::EmeraldPulse => WidgetPalette {
-            primary: rgba_f(5, 150, 105, 1.0),       // #059669 Emerald
-            secondary: rgba_f(52, 211, 153, 1.0),    // #34D399 Mint Glow
-            glow: rgba_f(16, 185, 129, 0.90),        // #10B981 Emerald Glow
-            subtle_tint: rgba_f(5, 150, 105, 0.16),
+            primary: rgba_f(52, 168, 127, 1.0),      // #34A87F Calm Jade
+            secondary: rgba_f(167, 240, 211, 1.0),   // #A7F0D3 Mint Dew
+            glow: rgba_f(108, 214, 174, 0.85),       // #6CD6AE Seafoam
+            subtle_tint: rgba_f(52, 168, 127, 0.14),
         },
         WidgetAccentTheme::SolarAmber => WidgetPalette {
-            primary: rgba_f(234, 88, 12, 1.0),       // #EA580C Sunset Coral
-            secondary: rgba_f(251, 191, 36, 1.0),    // #FBBF24 Warm Gold
-            glow: rgba_f(245, 158, 11, 0.90),        // #F59E0B Amber Glow
-            subtle_tint: rgba_f(234, 88, 12, 0.16),
+            primary: rgba_f(224, 142, 69, 1.0),      // #E08E45 Amber Honey
+            secondary: rgba_f(250, 217, 150, 1.0),   // #FAD996 Soft Gold
+            glow: rgba_f(240, 183, 106, 0.85),       // #F0B76A Sunlit Peach
+            subtle_tint: rgba_f(224, 142, 69, 0.14),
         },
         WidgetAccentTheme::CrimsonRose => WidgetPalette {
-            primary: rgba_f(225, 29, 72, 1.0),       // #E11D48 Ruby
-            secondary: rgba_f(251, 113, 133, 1.0),   // #FB7185 Rose Glow
-            glow: rgba_f(244, 63, 94, 0.90),         // #F43F5E Rose Accent
-            subtle_tint: rgba_f(225, 29, 72, 0.16),
+            primary: rgba_f(217, 92, 122, 1.0),      // #D95C7A Velvet Rose
+            secondary: rgba_f(251, 196, 208, 1.0),   // #FBC4D0 Blush Petal
+            glow: rgba_f(238, 143, 164, 0.85),       // #EE8FA4 Soft Coral
+            subtle_tint: rgba_f(217, 92, 122, 0.14),
         },
         WidgetAccentTheme::MonochromeFrost => WidgetPalette {
-            primary: rgba_f(148, 163, 184, 1.0),     // #94A3B8 Titanium Silver
-            secondary: rgba_f(248, 250, 252, 1.0),   // #F8FAFC Pure Frost White
-            glow: rgba_f(226, 232, 240, 0.90),       // #E2E8F0 Frost Rim
-            subtle_tint: rgba_f(148, 163, 184, 0.14),
+            primary: rgba_f(158, 166, 184, 1.0),     // #9EA6B8 Cool Titanium
+            secondary: rgba_f(244, 246, 250, 1.0),   // #F4F6FA Pure Snow
+            glow: rgba_f(216, 222, 233, 0.85),       // #D8DEE9 Satin Silver
+            subtle_tint: rgba_f(158, 166, 184, 0.12),
         },
     }
 }
@@ -277,66 +278,140 @@ fn draw_obsidian_glass_chrome(
     hovered: bool,
     alert_pulse: f32,
 ) {
-    let bg_alpha = (f32::from(opacity) / 255.0).clamp(0.10, 0.97);
+    let bg_alpha = (f32::from(opacity) / 255.0).clamp(0.12, 0.94);
+    let r = (radius + 2.0).min(h * 0.46);
     let outer_rr = D2D1_ROUNDED_RECT {
         rect: D2D_RECT_F {
-            left: 0.5,
-            top: 0.5,
-            right: w - 0.5,
-            bottom: h - 0.5,
+            left: 1.0,
+            top: 1.0,
+            right: w - 1.0,
+            bottom: h - 1.0,
         },
-        radiusX: radius,
-        radiusY: radius,
+        radiusX: r,
+        radiusY: r,
     };
 
-    // Dark obsidian vertical gradient (#0A0E17 -> #111827)
+    // 1. Calm smoked neutral graphite glass base (zero harsh navy tint)
     if let Ok(bg_grad) = canvas.vertical_gradient(
         0.0,
         h,
-        rgba_f(10, 14, 23, bg_alpha),
-        rgba_f(17, 24, 39, (bg_alpha * 0.96).min(1.0)),
+        rgba_f(24, 26, 32, (bg_alpha * 0.92).min(0.95)),
+        rgba_f(15, 17, 21, (bg_alpha * 0.96).min(0.97)),
     ) {
         unsafe {
             canvas.dc_rt.FillRoundedRectangle(&outer_rr, &bg_grad);
         }
     }
 
-    // Subtle accent top-edge specular sheen fading downward
-    let inner_rr = D2D1_ROUNDED_RECT {
-        rect: D2D_RECT_F {
-            left: 1.5,
-            top: 1.5,
-            right: w - 1.5,
-            bottom: h - 1.5,
-        },
-        radiusX: (radius - 1.0).max(4.0),
-        radiusY: (radius - 1.0).max(4.0),
-    };
-    if let Ok(sheen) = canvas.vertical_gradient(
-        1.0,
-        (h * 0.42).max(24.0),
-        with_alpha(palette.secondary, 0.18),
-        with_alpha(palette.secondary, 0.0),
-    ) {
-        unsafe {
-            canvas.dc_rt.DrawRoundedRectangle(&inner_rr, &sheen, 1.0, None);
+    // 2. Clipped satin glass refraction sheen + whisper-soft accent warmth
+    unsafe {
+        if let Ok(clip_rr) = canvas.d2d_factory.CreateRoundedRectangleGeometry(&outer_rr)
+            && let Ok(layer) = canvas.dc_rt.CreateLayer(None)
+            && let Ok(clip_geom) = clip_rr.cast::<ID2D1Geometry>()
+        {
+            let params = D2D1_LAYER_PARAMETERS {
+                contentBounds: outer_rr.rect,
+                geometricMask: std::mem::ManuallyDrop::new(Some(clip_geom)),
+                maskAntialiasMode: D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+                maskTransform: Matrix3x2::identity(),
+                opacity: 1.0,
+                opacityBrush: std::mem::ManuallyDrop::new(None),
+                layerOptions: D2D1_LAYER_OPTIONS_NONE,
+            };
+            canvas.dc_rt.PushLayer(&params, &layer);
+
+            // Top-half satin glass reflection
+            if let Ok(top_sheen) = canvas.vertical_gradient(
+                0.0,
+                (h * 0.42).max(20.0),
+                rgba_f(255, 255, 255, 0.075),
+                rgba_f(255, 255, 255, 0.0),
+            ) {
+                canvas.dc_rt.FillRectangle(&outer_rr.rect, &top_sheen);
+            }
+            // Delicate ambient accent pool in upper-left
+            if let Ok(pool) = canvas.radial_gradient(
+                Vector2::new(w * 0.16, h * 0.08),
+                w * 0.65,
+                h * 0.72,
+                with_alpha(palette.primary, 0.09),
+                with_alpha(palette.primary, 0.0),
+            ) {
+                canvas.dc_rt.FillRectangle(&outer_rr.rect, &pool);
+            }
+
+            canvas.dc_rt.PopLayer();
+            let mut params = params;
+            std::mem::ManuallyDrop::drop(&mut params.geometricMask);
+            std::mem::ManuallyDrop::drop(&mut params.opacityBrush);
         }
     }
 
-    // Crisp 1px outer hairline border
-    let border_col = if alert_pulse > 0.01 {
-        with_alpha(palette.secondary, (0.35 + alert_pulse * 0.65).min(1.0))
-    } else if hovered {
-        with_alpha(palette.glow, 0.85)
-    } else {
-        with_alpha(palette.secondary, 0.22)
+    // 3. Delicate inner top-edge glass bevel (white 14% -> transparent)
+    let inner_rr = D2D1_ROUNDED_RECT {
+        rect: D2D_RECT_F {
+            left: 2.0,
+            top: 2.0,
+            right: w - 2.0,
+            bottom: h - 2.0,
+        },
+        radiusX: (r - 1.0).max(4.0),
+        radiusY: (r - 1.0).max(4.0),
     };
-    let stroke_w = if alert_pulse > 0.01 { 2.0 } else { 1.0 };
-    if let Ok(border_brush) = canvas.solid_brush(border_col) {
+    if let Ok(sheen) = canvas.vertical_gradient(
+        1.5,
+        (h * 0.36).max(20.0),
+        rgba_f(255, 255, 255, 0.16),
+        rgba_f(255, 255, 255, 0.0),
+    ) {
+        unsafe {
+            canvas.dc_rt.DrawRoundedRectangle(&inner_rr, &sheen, 0.85, None);
+        }
+    }
+
+    // 4. Crisp 1px frosted light-source border (white 20% top-left -> 6% bottom-right)
+    let rim_stops = if alert_pulse > 0.01 {
+        [
+            D2D1_GRADIENT_STOP {
+                position: 0.0,
+                color: with_alpha(palette.secondary, (0.40 + alert_pulse * 0.55).min(1.0)),
+            },
+            D2D1_GRADIENT_STOP {
+                position: 1.0,
+                color: with_alpha(palette.primary, (0.30 + alert_pulse * 0.50).min(1.0)),
+            },
+        ]
+    } else if hovered {
+        [
+            D2D1_GRADIENT_STOP {
+                position: 0.0,
+                color: rgba_f(255, 255, 255, 0.38),
+            },
+            D2D1_GRADIENT_STOP {
+                position: 1.0,
+                color: with_alpha(palette.secondary, 0.32),
+            },
+        ]
+    } else {
+        [
+            D2D1_GRADIENT_STOP {
+                position: 0.0,
+                color: rgba_f(255, 255, 255, 0.21),
+            },
+            D2D1_GRADIENT_STOP {
+                position: 1.0,
+                color: rgba_f(255, 255, 255, 0.06),
+            },
+        ]
+    };
+    let stroke_w = if alert_pulse > 0.01 { 1.8 } else { 1.0 };
+    if let Ok(rim_brush) =
+        canvas.linear_gradient_stops(Vector2::new(0.0, 0.0), Vector2::new(w, h), &rim_stops)
+    {
         unsafe {
             canvas
                 .dc_rt
-                .DrawRoundedRectangle(&outer_rr, &border_brush, stroke_w, None);
+                .DrawRoundedRectangle(&outer_rr, &rim_brush, stroke_w, None);
         }
     }
 }
@@ -727,29 +802,29 @@ fn draw_neon_outline_chrome(
     let halo_mult = (1.0 + boost * 0.55 + alert_pulse * 0.50 + if hovered { 0.22 } else { 0.0 })
         .clamp(1.0, 1.85);
 
-    // 3-pass soft luminous neon halo: 4.5dp @ 14%, 2.4dp @ 32%, 1.2dp crisp gradient @ 92%
+    // 3-pass refined satin luminous halo (calm & polished, never harsh neon)
     if let Ok(outer_glow) = canvas.horizontal_gradient(
         inset,
         w - inset,
-        with_alpha(palette.primary, (0.14 * halo_mult).min(0.45)),
-        with_alpha(palette.secondary, (0.14 * halo_mult).min(0.45)),
+        with_alpha(palette.primary, (0.09 * halo_mult).min(0.28)),
+        with_alpha(palette.secondary, (0.09 * halo_mult).min(0.28)),
     ) {
         unsafe {
             canvas
                 .dc_rt
-                .DrawRoundedRectangle(&core_rr, &outer_glow, 4.5, None);
+                .DrawRoundedRectangle(&core_rr, &outer_glow, 3.6, None);
         }
     }
     if let Ok(mid_glow) = canvas.horizontal_gradient(
         inset,
         w - inset,
-        with_alpha(palette.primary, (0.32 * halo_mult).min(0.75)),
-        with_alpha(palette.secondary, (0.32 * halo_mult).min(0.75)),
+        with_alpha(palette.primary, (0.20 * halo_mult).min(0.50)),
+        with_alpha(palette.secondary, (0.20 * halo_mult).min(0.50)),
     ) {
         unsafe {
             canvas
                 .dc_rt
-                .DrawRoundedRectangle(&core_rr, &mid_glow, 2.4, None);
+                .DrawRoundedRectangle(&core_rr, &mid_glow, 1.9, None);
         }
     }
     if let Ok(crisp_core) = canvas.linear_gradient_stops(
@@ -758,18 +833,18 @@ fn draw_neon_outline_chrome(
         &[
             D2D1_GRADIENT_STOP {
                 position: 0.0,
-                color: with_alpha(palette.primary, 0.94),
+                color: with_alpha(palette.secondary, 0.72),
             },
             D2D1_GRADIENT_STOP {
                 position: 1.0,
-                color: with_alpha(palette.secondary, 0.94),
+                color: with_alpha(palette.primary, 0.64),
             },
         ],
     ) {
         unsafe {
             canvas
                 .dc_rt
-                .DrawRoundedRectangle(&core_rr, &crisp_core, 1.2, None);
+                .DrawRoundedRectangle(&core_rr, &crisp_core, 1.05, None);
         }
     }
 

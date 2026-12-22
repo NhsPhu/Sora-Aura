@@ -1126,7 +1126,7 @@ impl Default for TaskbarRuleAppearance {
     fn default() -> Self {
         Self {
             style: TaskbarStyle::Clear,
-            color_rgba: [10, 14, 23, 0],
+            color_rgba: [17, 18, 21, 0],
             show_border_line: false,
         }
     }
@@ -1162,14 +1162,10 @@ pub struct TaskbarDynamicRules {
 impl Default for TaskbarDynamicRules {
     fn default() -> Self {
         Self {
-            on_maximized: Some(TaskbarRuleAppearance {
-                style: TaskbarStyle::Acrylic,
-                color_rgba: [10, 14, 23, 180],
-                show_border_line: false,
-            }),
+            on_maximized: None,
             on_start_open: Some(TaskbarRuleAppearance {
                 style: TaskbarStyle::Acrylic,
-                color_rgba: [10, 14, 23, 210],
+                color_rgba: [17, 18, 21, 210],
                 show_border_line: false,
             }),
             on_battery: None,
@@ -1224,6 +1220,35 @@ impl TaskbarSettings {
         self.desktop = self.desktop.clamped();
         self.rules = self.rules.clamped();
         self
+    }
+
+    /// Repairs the dead-end state where `enabled == true` while `desktop.style == Normal`
+    /// (for example, after a legacy "Restore default" followed by toggling the switch back on).
+    pub fn heal_enabled_normal_trap(&mut self) -> bool {
+        if self.enabled && self.desktop.style == TaskbarStyle::Normal {
+            self.desktop.style = TaskbarStyle::Clear;
+            self.desktop.color_rgba[3] = 0;
+            if self
+                .rules
+                .on_maximized
+                .is_some_and(|r| r.style == TaskbarStyle::Normal)
+            {
+                self.rules.on_maximized = None;
+            }
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Activates taskbar styling cleanly, upgrading `Normal` to `Clear` and optionally enabling
+    /// Win11 XAML TAP on first activation when the safety kill-switch has not tripped.
+    pub fn activate(&mut self, auto_enable_tap: bool) {
+        self.enabled = true;
+        let _ = self.heal_enabled_normal_trap();
+        if auto_enable_tap && !self.tap_kill_switch_tripped {
+            self.experimental_tap_enabled = true;
+        }
     }
 }
 
@@ -3646,8 +3671,8 @@ mod tests {
 
     #[test]
     fn ui_language_and_update_models_backward_compat_and_round_trip() {
-        // 1. Workspace version constant is 1.0.0
-        assert_eq!(crate::APP_VERSION, "1.0.0");
+        // 1. Workspace version constant is 1.1.0
+        assert_eq!(crate::APP_VERSION, "1.1.0");
 
         // 2. UiLanguage helpers, Display, FromStr, and serde
         assert_eq!(UiLanguage::ALL, [UiLanguage::Vietnamese, UiLanguage::English]);
@@ -3716,5 +3741,40 @@ mod tests {
 
         let empty_res: UpdateCheckResult = serde_json::from_str("{}").unwrap();
         assert_eq!(empty_res.status, UpdateCheckStatus::UpToDate);
+
+        // 6. TaskbarSettings heals enabled+Normal trap and respects TAP kill-switch
+        let mut trapped = TaskbarSettings {
+            enabled: true,
+            desktop: TaskbarRuleAppearance::new(TaskbarStyle::Normal, [45, 183, 242, 0], false),
+            rules: TaskbarDynamicRules {
+                on_maximized: Some(TaskbarRuleAppearance::new(
+                    TaskbarStyle::Normal,
+                    [45, 183, 242, 0],
+                    false,
+                )),
+                ..TaskbarDynamicRules::default()
+            },
+            ..TaskbarSettings::default()
+        };
+        assert!(trapped.heal_enabled_normal_trap());
+        assert_eq!(trapped.desktop.style, TaskbarStyle::Clear);
+        assert!(trapped.rules.on_maximized.is_none());
+        assert!(!trapped.experimental_tap_enabled);
+
+        let mut act = TaskbarSettings::default();
+        assert!(act.rules.on_maximized.is_none());
+        act.activate(true);
+        assert!(act.enabled);
+        assert_eq!(act.desktop.style, TaskbarStyle::Clear);
+        assert!(act.experimental_tap_enabled);
+
+        // Kill-switch prevents auto-enabling TAP
+        let mut killed = TaskbarSettings {
+            tap_kill_switch_tripped: true,
+            ..TaskbarSettings::default()
+        };
+        killed.activate(true);
+        assert!(killed.enabled);
+        assert!(!killed.experimental_tap_enabled);
     }
 }

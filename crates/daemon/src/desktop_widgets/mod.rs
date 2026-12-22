@@ -676,9 +676,13 @@ unsafe extern "system" fn desktop_widget_wnd_proc(
             // Rainmeter-style Desktop Z-order: when `!always_on_top`, NEVER rise above normal app windows!
             // Skip Z-order pinning while actively dragging so DWM performs pure surface translation.
             let pin_bottom = WIDGET_WINDOWS.with(|map| {
-                map.borrow()
-                    .get(&key)
-                    .is_some_and(|st| !st.always_on_top && !st.dragging)
+                map.try_borrow()
+                    .ok()
+                    .and_then(|m| {
+                        m.get(&key)
+                            .map(|st| !st.always_on_top && !st.dragging)
+                    })
+                    .unwrap_or(false)
             });
             if pin_bottom && lparam.0 != 0 {
                 let wp = unsafe { &mut *(lparam.0 as *mut WINDOWPOS) };
@@ -694,7 +698,10 @@ unsafe extern "system" fn desktop_widget_wnd_proc(
             let mut need_track = false;
 
             WIDGET_WINDOWS.with(|map| {
-                if let Some(st) = map.borrow_mut().get_mut(&key) {
+                let Ok(mut guard) = map.try_borrow_mut() else {
+                    return;
+                };
+                if let Some(st) = guard.get_mut(&key) {
                     if st.dragging {
                         let mut cur = POINT::default();
                         if unsafe { GetCursorPos(&mut cur).is_ok() } {
@@ -755,7 +762,10 @@ unsafe extern "system" fn desktop_widget_wnd_proc(
         }
         WM_MOUSELEAVE => {
             WIDGET_WINDOWS.with(|map| {
-                if let Some(st) = map.borrow_mut().get_mut(&key) {
+                let Ok(mut guard) = map.try_borrow_mut() else {
+                    return;
+                };
+                if let Some(st) = guard.get_mut(&key) {
                     st.tracking_leave = false;
                     if st.mouse_inside || st.hovered_zone.is_some() {
                         st.mouse_inside = false;
@@ -772,7 +782,10 @@ unsafe extern "system" fn desktop_widget_wnd_proc(
             let mut start_drag = false;
 
             WIDGET_WINDOWS.with(|map| {
-                if let Some(st) = map.borrow_mut().get_mut(&key) {
+                let Ok(mut guard) = map.try_borrow_mut() else {
+                    return;
+                };
+                if let Some(st) = guard.get_mut(&key) {
                     let hit_btn = st.zones.iter().any(|z| z.contains(lx, ly));
                     if !hit_btn && !st.locked {
                         let mut cur = POINT::default();
@@ -803,7 +816,10 @@ unsafe extern "system" fn desktop_widget_wnd_proc(
             let mut always_on_top = false;
 
             WIDGET_WINDOWS.with(|map| {
-                if let Some(st) = map.borrow_mut().get_mut(&key) {
+                let Ok(mut guard) = map.try_borrow_mut() else {
+                    return;
+                };
+                if let Some(st) = guard.get_mut(&key) {
                     if st.dragging {
                         st.dragging = false;
                         was_dragging = true;
@@ -844,7 +860,8 @@ unsafe extern "system" fn desktop_widget_wnd_proc(
             let mut always_on_top = false;
             if lparam.0 != key {
                 WIDGET_WINDOWS.with(|map| {
-                    if let Some(st) = map.borrow_mut().get_mut(&key)
+                    if let Ok(mut guard) = map.try_borrow_mut()
+                        && let Some(st) = guard.get_mut(&key)
                         && st.dragging
                     {
                         st.dragging = false;

@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread::{self, JoinHandle};
@@ -18,6 +18,8 @@ use rwe_core::{
     TaskbarSettings, TaskbarWidgetSettings, UpdateCheckResult, Wallpaper, WeatherCityMatch,
     WidgetPackageInstallResult, WidgetPackageSummary,
 };
+
+use crate::logic::format_mb;
 
 /// Minimum interval between live `persist: false` slider IPC packets (~29.4 Hz <= 30 Hz cap).
 pub const LIVE_SLIDER_MIN_INTERVAL: Duration = Duration::from_millis(34);
@@ -99,6 +101,8 @@ pub enum IpcEvent {
 pub struct IpcClient {
     cmd_tx: Sender<WorkerCommand>,
     evt_rx: Receiver<IpcEvent>,
+    latest_silent_telemetry: Arc<Mutex<Option<DaemonTelemetry>>>,
+    watch_system_metrics: Arc<AtomicBool>,
     shutdown: Arc<AtomicBool>,
     worker: Option<JoinHandle<()>>,
     last_poll_interval: Duration,
@@ -106,10 +110,14 @@ pub struct IpcClient {
 
 impl IpcClient {
     /// Starts the background Named Pipe worker thread. Calls `ctx.request_repaint()` ONLY when
-    /// an event arrives so the UI remains at **0 FPS** when idle between 1 Hz telemetry updates.
+    /// an event or visibly changed telemetry arrives so the UI remains at **0 FPS** when idle.
     pub fn start(ctx: egui::Context, base_poll_ms: u64) -> Self {
         let (cmd_tx, cmd_rx) = mpsc::channel();
         let (evt_tx, evt_rx) = mpsc::channel();
+        let latest_silent_telemetry = Arc::new(Mutex::new(None));
+        let silent_tel_worker = Arc::clone(&latest_silent_telemetry);
+        let watch_system_metrics = Arc::new(AtomicBool::new(false));
+        let watch_metrics_worker = Arc::clone(&watch_system_metrics);
         let shutdown = Arc::new(AtomicBool::new(false));
         let shutdown_worker = Arc::clone(&shutdown);
         let initial_interval = Duration::from_millis(base_poll_ms.clamp(250, 5000));
@@ -117,13 +125,23 @@ impl IpcClient {
         let worker = thread::Builder::new()
             .name("rwe-ui-ipc".to_string())
             .spawn(move || {
-                run_ipc_worker(cmd_rx, evt_tx, ctx, shutdown_worker, initial_interval);
+                run_ipc_worker(
+                    cmd_rx,
+                    evt_tx,
+                    silent_tel_worker,
+                    watch_metrics_worker,
+                    ctx,
+                    shutdown_worker,
+                    initial_interval,
+                );
             })
             .ok();
 
         Self {
             cmd_tx,
             evt_rx,
+            latest_silent_telemetry,
+            watch_system_metrics,
             shutdown,
             worker,
             last_poll_interval: initial_interval,
@@ -175,9 +193,21 @@ impl IpcClient {
         }
     }
 
-    /// Drains all pending events without blocking.
+    /// Enables or disables waking the UI thread on host `system_metrics` (CPU/RAM/Network/Battery)
+    /// changes — active only on `Taskbar` and `Widgets` views where live system previews render.
+    pub fn set_watch_system_metrics(&self, watch: bool) {
+        self.watch_system_metrics.store(watch, Ordering::Relaxed);
+    }
+
+    /// Drains all pending events without blocking, folding in any silent background telemetry
+    /// snapshot that arrived without needing an immediate repaint wake.
     pub fn drain_events(&self) -> Vec<IpcEvent> {
         let mut events = Vec::new();
+        if let Ok(mut guard) = self.latest_silent_telemetry.lock()
+            && let Some(tel) = guard.take()
+        {
+            events.push(IpcEvent::Telemetry(tel));
+        }
         while let Ok(evt) = self.evt_rx.try_recv() {
             events.push(evt);
         }
@@ -258,6 +288,8 @@ pub fn spawn_daemon_process() -> Result<u32, String> {
 fn run_ipc_worker(
     cmd_rx: Receiver<WorkerCommand>,
     evt_tx: Sender<IpcEvent>,
+    latest_silent_telemetry: Arc<Mutex<Option<DaemonTelemetry>>>,
+    watch_system_metrics: Arc<AtomicBool>,
     ctx: egui::Context,
     shutdown: Arc<AtomicBool>,
     mut poll_interval: Duration,
@@ -266,8 +298,17 @@ fn run_ipc_worker(
     let mut is_online = false;
     let mut emitted_offline = false;
     let mut last_reconnect_attempt = Instant::now() - Duration::from_secs(10);
+    let last_woken_telemetry: Mutex<Option<DaemonTelemetry>> = Mutex::new(None);
 
     let emit = |evt: IpcEvent| {
+        if let IpcEvent::Telemetry(ref tel) = evt
+            && let Ok(mut guard) = last_woken_telemetry.lock()
+        {
+            *guard = Some(tel.clone());
+        }
+        if let Ok(mut silent) = latest_silent_telemetry.lock() {
+            *silent = None;
+        }
         if evt_tx.send(evt).is_ok() {
             ctx.request_repaint();
         }
@@ -331,6 +372,22 @@ fn run_ipc_worker(
             if is_online {
                 let id = req_seq.fetch_add(1, Ordering::Relaxed);
                 match pipe_roundtrip(id, &IpcRequest::GetTelemetry) {
+                    Ok(IpcResponse::Telemetry(tel)) => {
+                        let watch_sys = watch_system_metrics.load(Ordering::Relaxed);
+                        let should_wake = last_woken_telemetry
+                            .lock()
+                            .ok()
+                            .and_then(|g| {
+                                g.as_ref()
+                                    .map(|prev| telemetry_visibly_changed(prev, &tel, watch_sys))
+                            })
+                            .unwrap_or(true);
+                        if should_wake {
+                            emit(IpcEvent::Telemetry(tel));
+                        } else if let Ok(mut silent) = latest_silent_telemetry.lock() {
+                            *silent = Some(tel);
+                        }
+                    }
                     Ok(response) => dispatch_response(response, &emit),
                     Err(err) => {
                         is_online = false;
@@ -468,6 +525,59 @@ fn dispatch_response(response: IpcResponse, emit: &impl Fn(IpcEvent)) {
         }
         IpcResponse::Error { code, message } => emit(IpcEvent::DaemonError { code, message }),
     }
+}
+
+/// Returns `true` only when a `DaemonTelemetry` snapshot differs in any UI-displayed field from
+/// `prev`, allowing the open Studio UI to sleep at **0 FPS (`0.00%` CPU)** when metrics are steady.
+pub fn telemetry_visibly_changed(
+    prev: &DaemonTelemetry,
+    next: &DaemonTelemetry,
+    include_system_metrics: bool,
+) -> bool {
+    if prev.daemon_pid != next.daemon_pid
+        || prev.global_paused != next.global_paused
+        || prev.global_muted != next.global_muted
+        || prev.attach_strategy != next.attach_strategy
+        || prev.taskbar_status != next.taskbar_status
+        || prev.desktop_widgets_status != next.desktop_widgets_status
+        || format_mb(prev.private_ram_bytes) != format_mb(next.private_ram_bytes)
+        || format_mb(prev.vram_bytes) != format_mb(next.vram_bytes)
+        || (prev.gpu_percent * 10.0).round() as i32 != (next.gpu_percent * 10.0).round() as i32
+        || prev.monitors.len() != next.monitors.len()
+    {
+        return true;
+    }
+
+    for (a, b) in prev.monitors.iter().zip(&next.monitors) {
+        if a.monitor_key != b.monitor_key
+            || a.wallpaper_id != b.wallpaper_id
+            || a.wallpaper_title != b.wallpaper_title
+            || a.state != b.state
+            || a.pause_reason != b.pause_reason
+            || a.fps.round() as i32 != b.fps.round() as i32
+            || a.backend_label != b.backend_label
+            || a.last_error != b.last_error
+        {
+            return true;
+        }
+    }
+
+    if include_system_metrics {
+        let pm = &prev.system_metrics;
+        let nm = &next.system_metrics;
+        if pm.cpu_percent.round() as i32 != nm.cpu_percent.round() as i32
+            || pm.ram_percent != nm.ram_percent
+            || pm.net_down_bps / 1024 != nm.net_down_bps / 1024
+            || pm.net_up_bps / 1024 != nm.net_up_bps / 1024
+            || pm.battery_percent != nm.battery_percent
+            || pm.battery_charging != nm.battery_charging
+            || pm.on_ac_power != nm.on_ac_power
+        {
+            return true;
+        }
+    }
+
+    false
 }
 
 /// Sends a single framed `IpcRequest` over `\\.\pipe\sora-aura-v1` and reads one response.
@@ -1050,5 +1160,38 @@ mod tests {
         assert_eq!(resolve_daemon_exe_path(Some(&fake_ui)), primary);
 
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn telemetry_visibly_changed_suppresses_idle_uptime_and_offscreen_jitter() {
+        let mut t0 = DaemonTelemetry {
+            daemon_pid: 4242,
+            uptime_secs: 100,
+            private_ram_bytes: 40 * 1024 * 1024,
+            vram_bytes: 10 * 1024 * 1024,
+            gpu_percent: 0.02,
+            ..Default::default()
+        };
+        t0.system_metrics.cpu_percent = 4.2;
+
+        let mut t1 = t0.clone();
+        t1.uptime_secs = 101;
+        t1.private_ram_bytes += 4096; // +4 KB stays within "40.0 MB"
+        t1.system_metrics.cpu_percent = 11.8; // off-screen on Library tab
+
+        assert!(
+            !telemetry_visibly_changed(&t0, &t1, false),
+            "off-screen system_metrics & uptime ticks must not wake idle Library view"
+        );
+        assert!(
+            telemetry_visibly_changed(&t0, &t1, true),
+            "Taskbar/Widgets views watching system_metrics must wake on CPU change"
+        );
+
+        t1.taskbar_status.tap_active = true;
+        assert!(
+            telemetry_visibly_changed(&t0, &t1, false),
+            "taskbar status changes must always wake UI immediately"
+        );
     }
 }

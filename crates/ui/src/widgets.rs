@@ -44,8 +44,8 @@ pub fn load_sora_aura_logo_texture(ctx: &egui::Context) -> Option<TextureHandle>
     Some(ctx.load_texture("sora_aura_brand_logo", color_image, TextureOptions::LINEAR))
 }
 
-/// Paints the real Sora Aura logo badge clipped to `corner_radius` with a subtle Ice Cyan glow ring.
-/// Falls back cleanly to the vector emblem if `logo_tex` is unavailable.
+/// Paints the Sora Aura logo badge cleanly clipped to `corner_radius` with a subtle hairline border
+/// (zero neon glow ring). Falls back cleanly to the minimal emblem if `logo_tex` is unavailable.
 pub fn paint_sora_aura_logo(
     painter: &egui::Painter,
     rect: Rect,
@@ -53,13 +53,6 @@ pub fn paint_sora_aura_logo(
     logo_tex: Option<&TextureHandle>,
     corner_radius: CornerRadius,
 ) {
-    let halo_radius = CornerRadius::same(corner_radius.nw.saturating_add(2));
-    // Soft outer Ice Cyan ambient glow ring (zero blur, pure crisp concentric geometry)
-    painter.rect_filled(
-        rect.expand(1.5),
-        halo_radius,
-        with_token_alpha(p.accent_cyan, if p.is_dark { 38 } else { 22 }),
-    );
     painter.rect_filled(rect, corner_radius, p.surface_sunken);
 
     if let Some(tex) = logo_tex {
@@ -76,7 +69,11 @@ pub fn paint_sora_aura_logo(
         corner_radius,
         Stroke::new(
             1.0,
-            with_token_alpha(p.accent_cyan, if p.is_dark { 150 } else { 110 }),
+            if p.is_dark {
+                Color32::from_rgba_unmultiplied(255, 255, 255, 28)
+            } else {
+                p.border_card
+            },
         ),
         StrokeKind::Inside,
     );
@@ -99,8 +96,8 @@ pub fn card_frame(p: &ThemePalette, studio: &StudioTheme, padding: i8) -> Frame 
         .shadow(Shadow::NONE)
 }
 
-/// Luminous Dark OLED studio card: `card_frame` + whisper-thin 1px Ice Cyan top specular hairline
-/// (`rgba(140, 231, 255, 0.14)` in Dark mode) painted cleanly inside the card's top rim.
+/// Clean studio card: calm neutral surface with crisp 1px border and an ultra-subtle
+/// neutral white top highlight (`rgba(255,255,255,0.05)`) — zero neon cyan glow.
 pub fn studio_card<R>(
     ui: &mut Ui,
     p: &ThemePalette,
@@ -114,9 +111,9 @@ pub fn studio_card<R>(
         let inset = f32::from(studio.tokens.radius.lg.saturating_add(2));
         if r.width() > inset * 2.5 {
             let sheen = if p.is_dark {
-                with_token_alpha(p.accent_cyan, 36)
+                Color32::from_rgba_unmultiplied(255, 255, 255, 13)
             } else {
-                with_token_alpha(p.on_accent, 180)
+                Color32::from_rgba_unmultiplied(255, 255, 255, 190)
             };
             ui.painter().line_segment(
                 [pos2(r.left() + inset, r.top() + 1.0), pos2(r.right() - inset, r.top() + 1.0)],
@@ -155,24 +152,14 @@ pub fn studio_page_header(
     gradient_hairline_divider(ui, p);
 }
 
-/// Whisper-thin 1px horizontal divider with subtle Ice Cyan luminous start fading into `palette.border`.
+/// Clean 1px horizontal divider matching `palette.border` (calm, zero neon accent streak).
 pub fn gradient_hairline_divider(ui: &mut Ui, p: &ThemePalette) {
     let avail = ui.available_width().max(1.0);
     let (rect, _) = ui.allocate_exact_size(Vec2::new(avail, 2.0), Sense::hover());
     if ui.is_rect_visible(rect) {
         let y = rect.center().y;
-        let painter = ui.painter();
-        let accent_end = (rect.left() + avail * 0.28).min(rect.right());
-        let accent_col = if p.is_dark {
-            with_token_alpha(p.accent_sky, 110)
-        } else {
-            with_token_alpha(p.accent, 90)
-        };
-        painter.line_segment([pos2(rect.left(), y), pos2(accent_end, y)], Stroke::new(1.0, accent_col));
-        painter.line_segment(
-            [pos2(accent_end, y), pos2(rect.right(), y)],
-            Stroke::new(1.0, p.border),
-        );
+        ui.painter()
+            .line_segment([pos2(rect.left(), y), pos2(rect.right(), y)], Stroke::new(1.0, p.border));
     }
 }
 
@@ -217,7 +204,11 @@ pub fn nav_rail_item(
     active: bool,
     compact: bool,
 ) -> Response {
-    let w = ui.available_width();
+    let w = if compact {
+        ui.available_width().max(36.0)
+    } else {
+        ui.available_width().max(120.0)
+    };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 36.0), Sense::click());
     resp.widget_info(|| {
         egui::WidgetInfo::labeled(
@@ -231,7 +222,7 @@ pub fn nav_rail_item(
         let radius = studio.radius_md();
         let bg = if active {
             if p.is_dark {
-                with_token_alpha(p.focus_ring, 42)
+                p.surface_elevated
             } else {
                 p.accent_subtle
             }
@@ -241,40 +232,48 @@ pub fn nav_rail_item(
             Color32::TRANSPARENT
         };
         let fg = if active {
-            p.on_accent_subtle
+            if p.is_dark { p.text } else { p.on_accent_subtle }
         } else if resp.hovered() {
             p.text
         } else {
             p.text_secondary
         };
+        let icon_fg = if active { p.accent_text } else { fg };
         painter.rect_filled(rect, radius, bg);
         if active {
             painter.rect_stroke(
                 rect,
                 radius,
-                Stroke::new(studio.hairline(), with_token_alpha(p.accent_sky, if p.is_dark { 115 } else { 150 })),
+                Stroke::new(
+                    studio.hairline(),
+                    if p.is_dark {
+                        Color32::from_rgba_unmultiplied(255, 255, 255, 20)
+                    } else {
+                        with_token_alpha(p.accent, 90)
+                    },
+                ),
                 StrokeKind::Inside,
             );
-            // Glowing 3px vertical Electric-Blue-to-Ice-Cyan accent pill bar on left edge
+            // Restrained vertical accent indicator (clean Fluent/Linear pill)
             let bar = Rect::from_min_size(
-                pos2(rect.left() + 2.0, rect.top() + 7.0),
-                vec2(studio.tokens.border_width.active_bar, rect.height() - 14.0),
+                pos2(rect.left() + 3.0, rect.top() + 9.0),
+                vec2(studio.tokens.border_width.active_bar.min(2.5), rect.height() - 18.0),
             );
-            paint_gradient_rounded_rect(painter, bar, 2.0, p.accent_cyan, p.accent);
+            painter.rect_filled(bar, CornerRadius::same(2), p.accent);
         }
         if compact {
             paint_icon(
                 painter,
                 Rect::from_center_size(rect.center(), vec2(18.0, 18.0)),
                 icon,
-                fg,
+                icon_fg,
             );
         } else {
             paint_icon(
                 painter,
                 Rect::from_center_size(pos2(rect.left() + 20.0, rect.center().y), vec2(16.0, 16.0)),
                 icon,
-                fg,
+                icon_fg,
             );
             painter.text(
                 pos2(rect.left() + 38.0, rect.center().y),
@@ -480,42 +479,24 @@ pub fn primary_button(
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
 
     if ui.is_rect_visible(rect) {
-        let (grad_start, grad_end, stroke) = if response.is_pointer_button_down_on() {
-            (
-                p.accent_pressed,
-                p.accent_royal,
-                Stroke::new(studio.hairline(), p.accent_royal),
-            )
+        let (fill, stroke) = if response.is_pointer_button_down_on() {
+            (p.accent_pressed, Stroke::new(studio.hairline(), p.accent_royal))
         } else if response.hovered() {
-            (
-                p.accent,
-                p.accent_hover,
-                Stroke::new(studio.hairline(), p.accent_sky),
-            )
+            (p.accent_hover, Stroke::new(studio.hairline(), with_token_alpha(p.on_accent, 42)))
         } else {
-            (
-                p.accent,
-                p.accent_pressed,
-                Stroke::new(studio.hairline(), p.accent_hover),
-            )
+            (p.accent, Stroke::new(studio.hairline(), with_token_alpha(p.on_accent, 24)))
         };
         let painter = ui.painter();
         let radius = studio.radius_md();
-        paint_gradient_rounded_rect(
-            painter,
-            rect,
-            f32::from(studio.tokens.radius.md),
-            grad_start,
-            grad_end,
-        );
-        // Subtle 1px top inner specular highlight on primary gradient CTA
+        painter.rect_filled(rect, radius, fill);
+        // Subtle 1px top inner highlight for tactile polish (zero neon gradient)
         if rect.width() > 20.0 {
             painter.line_segment(
                 [
                     pos2(rect.left() + 8.0, rect.top() + 1.0),
                     pos2(rect.right() - 8.0, rect.top() + 1.0),
                 ],
-                Stroke::new(1.0, with_token_alpha(p.on_accent, 56)),
+                Stroke::new(1.0, with_token_alpha(p.on_accent, 34)),
             );
         }
         painter.rect_stroke(rect, radius, stroke, StrokeKind::Inside);

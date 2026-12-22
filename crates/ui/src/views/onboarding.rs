@@ -71,7 +71,7 @@ pub fn show_onboarding_modal(
         .backdrop_color(p.modal_scrim())
         .frame(modal_frame(p, studio))
         .show(ctx, |ui| {
-            ui.set_width(520.0);
+            ui.set_width(564.0);
             ui.spacing_mut().item_spacing.y = 12.0;
 
             // Header + step indicator + Skip
@@ -228,7 +228,7 @@ pub fn show_onboarding_modal(
                         ui.spacing_mut().item_spacing.x = 10.0;
                         for spec in BUNDLED_SHADERS {
                             let sel = state.selected_starter_id.as_deref() == Some(spec.id);
-                            let card_w = 152.0;
+                            let card_w = 160.0;
                             let resp = Frame::new()
                                 .fill(if sel { p.accent_subtle } else { p.surface })
                                 .stroke(Stroke::new(
@@ -302,8 +302,10 @@ pub fn show_onboarding_modal(
                         .corner_radius(studio.radius_md())
                         .inner_margin(Margin::same(12))
                         .show(ui, |ui| {
+                            let row_w = ui.available_width();
                             ui.horizontal(|ui| {
                                 ui.vertical(|ui| {
+                                    ui.set_max_width((row_w - 64.0).max(200.0));
                                     ui.label(
                                         RichText::new(tr(
                                             lang,

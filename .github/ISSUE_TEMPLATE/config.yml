@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Báo cáo lỗ hổng bảo mật / Security Advisory
+    url: https://github.com/NhsPhu/Sora-Aura/security/advisories/new
+    about: Báo cáo riêng tư các vấn đề liên quan đến bảo mật IPC, gói .soraw hoặc DLL.

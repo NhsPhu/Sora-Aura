@@ -1,0 +1,53 @@
+name: Báo lỗi / Bug Report
+description: Báo cáo lỗi hình nền, thanh tác vụ, tiện ích .soraw hoặc hiệu năng / Report a bug or regression
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã gửi báo cáo lỗi cho **Sora Aura**! Vui lòng điền các thông tin bên dưới để dễ tái hiện và khắc phục nhanh nhất.
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản Sora Aura / App Version
+      placeholder: "v1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: winver
+    attributes:
+      label: Phiên bản Windows & GPU / Windows Build & GPU
+      description: "Chạy `winver` để xem số Build (vd: Windows 11 26H2 Build 26300, RTX 3050 + Radeon iGPU, 2 màn hình 125% DPI)"
+      placeholder: "Windows 11 24H2 (Build 26100.xxxx), 1920x1080 @ 144Hz"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Thành phần gặp lỗi / Affected Component
+      options:
+        - Hình nền Video / Ảnh tĩnh / GIF-WebP (D3D11 / Media Foundation)
+        - WGSL Shader & Phản ứng âm thanh WASAPI (wgpu DX12)
+        - Thanh tác vụ trong suốt & Win11 XAML TAP
+        - Tiện ích màn hình nền (.soraw Direct2D Widgets)
+        - Giao diện Sora Aura Studio (SoraAura.exe)
+        - CLI / Đa màn hình / Hiệu năng (RAM / CPU / GPU)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện / Steps to Reproduce
+      placeholder: |
+        1. Mở Sora Aura...
+        2. Bật chế độ...
+        3. Quan sát lỗi...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Đầu ra chẩn đoán / Diagnostic Output (Tuỳ chọn)
+      description: " Kết quả của `bin\\SoraAuraCli.exe status --json` hoặc log trong `%LOCALAPPDATA%\\SoraAura\\logs\\` (lưu ý xoá thông tin nhạy cảm nếu có)."
+      render: json

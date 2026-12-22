@@ -464,15 +464,26 @@ fn select_dxgi_adapter(
         }
     };
 
-    // 2. Display-matched IDXGIOutput affinity when in AutoLowPower with a valid HWND
-    if gpu_pref == GpuPreference::AutoLowPower
-        && let Some(hwnd_win) = hwnd
-    {
-        let target_hmon = unsafe { MonitorFromWindow(hwnd_win, MONITOR_DEFAULTTONEAREST) };
-        if !target_hmon.is_invalid()
-            && let Some(matched) = find_adapter_for_monitor(factory, target_hmon, dxgi_pref)
-        {
-            return Some(matched);
+    // 2. Display-matched IDXGIOutput affinity when in AutoLowPower:
+    //    - With an HWND: match the adapter owning that window's HMONITOR.
+    //    - Without an HWND (process VRAM query): use EnumAdapters1(0) (primary desktop adapter),
+    //      matching `wgpu::PowerPreference::None` without waking unconnected secondary GPUs.
+    if gpu_pref == GpuPreference::AutoLowPower {
+        if let Some(hwnd_win) = hwnd {
+            let target_hmon = unsafe { MonitorFromWindow(hwnd_win, MONITOR_DEFAULTTONEAREST) };
+            if !target_hmon.is_invalid()
+                && let Some(matched) = find_adapter_for_monitor(factory, target_hmon, dxgi_pref)
+            {
+                return Some(matched);
+            }
+        } else {
+            let mut idx = 0u32;
+            while let Ok(adapter) = unsafe { factory.EnumAdapters1(idx) } {
+                if !is_software_adapter(&adapter) {
+                    return Some(adapter);
+                }
+                idx += 1;
+            }
         }
     }
 

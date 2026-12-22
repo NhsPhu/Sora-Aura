@@ -4,6 +4,36 @@ All notable changes to **Sora Aura** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-22
+
+Major UI refinement, permanent Windows 11 26H2 taskbar reliability overhaul, and multi-GPU display-adapter performance upgrade reducing open Studio UI idle CPU to **0.000%** (`-77 MB` Working Set RAM).
+
+### Added
+
+- **Calm Graphite & Soft Sapphire Design System**
+  - Refined neutral graphite surfaces (`#0B0C0E` / `#111317` / `#171A20`) paired with Soft Sapphire (`#5E8BFF` / `#7DA4FF`) accents across all 7 Studio views, modals, telemetry strip, and onboarding wizard.
+  - Upgraded Direct2D desktop widget cards, editorial typography hierarchy, weather badges, and `GlassPill` taskbar telemetry overlay for clean contrast and readability on any wallpaper.
+- **Hot-Retire / Hot-Upgrade for Win11 XAML Taskbar TAP (`sora_taskbar_tap.dll`)**
+  - Added per-build kernel event handshake (`Local\SoraAura.TaskbarTap.Build.v1.<hash12>.<pid>` + `Retire.v1`) allowing live `explorer.exe` TAP sessions to detach (`UnadviseVisualTreeChange`) and hot-load upgraded builds in ~1s with **zero Explorer restarts**.
+  - Expanded tested Windows 11 XAML TAP build range through **Windows 11 26H2 (`22621..=27999`)**.
+- **Repository Documentation, Demo Gallery & Authoring Guides**
+  - Comprehensive bilingual-ready architecture & user guide in `README.md` with full UI demo screenshots (`docs/screenshots/`), `.soraw` widget authoring guide (`docs/widget-authoring.md`), `CONTRIBUTING.md`, `SECURITY.md`, and GitHub Issue/PR templates.
+
+### Changed
+
+- **Primary DXGI Display-Adapter Affinity (`PowerPreference::None`) & 0-FPS Open-Idle UI**
+  - Bound both `SoraAura.exe` (`eframe` + `wgpu 30` DX12) and `WgslShaderBackend` to `IDXGIFactory1::EnumAdapters1(0)` (the active desktop-compositing GPU), keeping dGPUs asleep on Hybrid/Optimus laptops while preventing unconnected secondary CPU iGPUs from waking on MUX laptops and desktop PCs (`SoraAura.exe` open-idle CPU dropped from `6.24%` to **`0.000%`**, Working Set reduced from `235 MB` to **`158 MB`**, WGSL shader Working Set reduced from `136 MB` to **`91.6 MB`**).
+  - Added `telemetry_visibly_changed` gating in `IpcClient` so `SoraAura.exe` sleeps at **0 FPS** when displayed metrics are unchanged while retaining up-to-the-second silent state updates.
+- **Taskbar State Model & Dynamic Rules**
+  - Changed `TaskbarDynamicRules::default().on_maximized` from `Some(Acrylic)` to `None` (`Off`) so `Crystal Clear` remains consistent when windows are maximized unless explicitly configured.
+  - Preserved `desktop.style` when clicking *"Restore stock taskbar"* (`enabled = false`) and added `TaskbarSettings::heal_enabled_normal_trap()` + `activate()` across UI, Tray, and CLI.
+
+### Fixed
+
+- **Win11 26H2 Taskbar Hover Thumbnail Flyout Exclusion**: `VisualTreeTracker::has_taskbar_ancestor` now requires a `Taskbar.TaskbarFrame` ancestor and rejects `Flyout`/`Popup` subtrees, preventing `HoverFlyoutBackgroundControl` from turning taskbar preview flyouts transparent.
+- **Background Daemon CPU & SWCA Oscillation**: Cached per-thread `IAppVisibility` COM proxy, ignored `QUNS_BUSY` false-fullscreen states, filtered sub-64px / child `EVENT_OBJECT_LOCATIONCHANGE` WinEvents and Win11 tray/flyout shell classes, skipped DXGI VRAM queries when widgets are hidden, and filtered Windows Defender `Access` file-watcher events (`0.000%` background CPU when occluded).
+- **Clean Shutdown & `WndProc` Re-Entrancy Safety**: Removed crash sentinel cleanly on `WM_ENDSESSION` during Windows shutdown/reboot and converted all Win32 `WndProc` `RefCell` borrows to non-panicking `try_borrow_mut` / `try_borrow`.
+
 ## [1.0.0] - 2026-12-16
 
 First public production release of **Sora Aura** — a Rust-native, ultra-low-RAM (`0.32 MB` idle Working Set), zero-telemetry live wallpaper, transparent taskbar, and declarative Direct2D desktop widget engine for Windows 10 & Windows 11 (21H2–26H2), built directly on native Windows APIs (zero Electron/WebView).

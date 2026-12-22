@@ -1,13 +1,13 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lightweight native Windows 10/11 live wallpaper engine, transparent taskbar, and Direct2D desktop widgets written in Rust.",
   "homepage": "https://github.com/NhsPhu/Sora-Aura",
   "license": "MIT|Apache-2.0",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/NhsPhu/Sora-Aura/releases/download/v1.0.0/SoraAura-v1.0.0-win64-portable.zip",
+      "url": "https://github.com/NhsPhu/Sora-Aura/releases/download/v1.1.0/SoraAura-v1.1.0-win64-portable.zip",
       "hash": "REPLACE_WITH_RELEASE_SHA256",
-      "extract_dir": "SoraAura-v1.0.0-win64-portable"
+      "extract_dir": "SoraAura-v1.1.0-win64-portable"
     }
   },
   "bin": [

@@ -504,7 +504,6 @@ pub fn show_taskbar_view(
                     .clicked()
                     {
                         taskbar.enabled = false;
-                        taskbar.desktop.style = TaskbarStyle::Normal;
                         actions.push(ViewAction::UpdateTaskbar {
                             taskbar: Some(taskbar.clone().clamped()),
                             widget: None,
@@ -719,6 +718,11 @@ pub fn show_taskbar_view(
                             .changed()
                             {
                                 let msg = if taskbar.enabled {
+                                    let auto_tap = !daemon_online
+                                        || (telemetry.taskbar_status.architecture
+                                            == TaskbarArchitecture::Xaml
+                                            && telemetry.taskbar_status.tap_build_supported);
+                                    taskbar.activate(auto_tap);
                                     let style_lbl =
                                         taskbar_style_label_i18n(taskbar.desktop.style, lang);
                                     match lang {
@@ -824,12 +828,27 @@ pub fn show_taskbar_view(
                             (TaskbarStyle::Normal, "Taskbar Style: Normal"),
                         ] {
                             let label = taskbar_style_label_i18n(style, lang);
-                            let selected = taskbar.desktop.style == style;
+                            let selected = if taskbar.enabled {
+                                taskbar.desktop.style == style
+                            } else {
+                                style == TaskbarStyle::Normal
+                            };
                             if filter_chip(ui, p, studio, label, None, selected)
                                 .accessible_name(a11y)
                                 .clicked()
                             {
-                                apply_desktop_style_choice(&mut taskbar.desktop, style);
+                                if style == TaskbarStyle::Normal {
+                                    taskbar.enabled = false;
+                                } else {
+                                    let was_enabled = taskbar.enabled;
+                                    apply_desktop_style_choice(&mut taskbar.desktop, style);
+                                    let auto_tap = !was_enabled
+                                        && (!daemon_online
+                                            || (telemetry.taskbar_status.architecture
+                                                == TaskbarArchitecture::Xaml
+                                                && telemetry.taskbar_status.tap_build_supported));
+                                    taskbar.activate(auto_tap);
+                                }
                                 actions.push(ViewAction::UpdateTaskbar {
                                     taskbar: Some(taskbar.clone().clamped()),
                                     widget: None,
@@ -2327,11 +2346,11 @@ mod tests {
         let studio = StudioTheme::load_embedded().expect("tokens.json");
         let presets = aura_tint_presets(&studio);
         assert_eq!(presets.len(), 5);
-        assert_eq!(presets[0].rgb, [0x0A, 0x0E, 0x17]); // Obsidian
-        assert_eq!(presets[1].rgb, [0x00, 0x17, 0x4B]); // Midnight
-        assert_eq!(presets[2].rgb, [0x00, 0x3E, 0xA8]); // Royal
-        assert_eq!(presets[3].rgb, [0x00, 0x00, 0x00]); // Pure Void
-        assert_eq!(presets[4].rgb, [0x2D, 0xB7, 0xF2]); // Sky
+        assert_eq!(presets[0].rgb, [0x11, 0x12, 0x15]); // Obsidian Graphite
+        assert_eq!(presets[1].rgb, [0x1C, 0x25, 0x38]); // Midnight Slate
+        assert_eq!(presets[2].rgb, [0x28, 0x4C, 0xA8]); // Royal Indigo
+        assert_eq!(presets[3].rgb, [0x0B, 0x0C, 0x0E]); // Pure Void
+        assert_eq!(presets[4].rgb, [0x7C, 0xA8, 0xF5]); // Soft Sky
     }
 
     #[test]

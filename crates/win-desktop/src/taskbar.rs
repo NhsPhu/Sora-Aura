@@ -454,17 +454,34 @@ pub fn detect_shell_flyout_monitor(monitors: &[MonitorInfo]) -> Option<String> {
     None
 }
 
+thread_local! {
+    static CACHED_APP_VISIBILITY: std::cell::RefCell<Option<IAppVisibility>> =
+        const { std::cell::RefCell::new(None) };
+}
+
 fn query_app_visibility_launcher_visible() -> bool {
-    unsafe {
-        // Ensure STA COM is initialized on the calling thread (safe if already initialized).
-        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-        let Ok(vis): windows_core::Result<IAppVisibility> =
-            CoCreateInstance(&AppVisibility, None, CLSCTX_ALL)
-        else {
+    CACHED_APP_VISIBILITY.with(|cell| {
+        let Ok(mut slot) = cell.try_borrow_mut() else {
             return false;
         };
-        vis.IsLauncherVisible().map(|b| b.as_bool()).unwrap_or(false)
-    }
+        if slot.is_none() {
+            unsafe {
+                let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+                *slot = CoCreateInstance(&AppVisibility, None, CLSCTX_ALL).ok();
+            }
+        }
+        let Some(vis) = slot.as_ref() else {
+            return false;
+        };
+        match unsafe { vis.IsLauncherVisible() } {
+            Ok(b) => b.as_bool(),
+            Err(_) => {
+                // Explorer restarted its COM server; drop cached proxy so next tick reconnects cleanly.
+                *slot = None;
+                false
+            }
+        }
+    })
 }
 
 /// Returns `true` when `class_name` and `process_name` correspond to a Windows Shell flyout
@@ -603,7 +620,7 @@ pub fn enumerate_taskbar_windows(
 
 /// Periodic SWCA re-assert cadence preventing Explorer from silently resetting taskbar blur/clear
 /// on primary or secondary monitors after window focus or taskbar hover changes.
-const SWCA_REASSERT_INTERVAL: Duration = Duration::from_secs(2);
+const SWCA_REASSERT_INTERVAL: Duration = Duration::from_secs(5);
 
 /// Stateful Windows Taskbar Styler managing primary & secondary taskbar HWNDs
 /// via SWCA + opt-in Win11 XAML Diagnostics TAP (`sora_taskbar_tap.dll`).
@@ -614,6 +631,8 @@ pub struct TaskbarStyler {
     tap_client: TaskbarTapClient,
     /// Cached `(AccentPolicy, show_border_line)` last applied to each taskbar HWND.
     last_applied: HashMap<isize, (AccentPolicy, bool)>,
+    /// Cached `show_border_line` last pushed via `DWMWA_BORDER_COLOR` per HWND.
+    last_border_applied: HashMap<isize, bool>,
     /// Set of HWNDs that have already received `WM_DWMCOMPOSITIONCHANGED` upon entering `Normal`
     /// (prevents flooding Explorer on every tick!).
     restored_normal_hwnds: HashSet<isize>,
@@ -639,6 +658,7 @@ impl TaskbarStyler {
             architecture,
             tap_client: TaskbarTapClient::new(),
             last_applied: HashMap::new(),
+            last_border_applied: HashMap::new(),
             restored_normal_hwnds: HashSet::new(),
             last_swca_reassert: Instant::now() - SWCA_REASSERT_INTERVAL,
             cached_conflict: None,
@@ -673,6 +693,7 @@ impl TaskbarStyler {
         self.tap_connected_since = None;
         self.cached_conflict = None;
         self.last_applied.clear();
+        self.last_border_applied.clear();
         self.restored_normal_hwnds.clear();
     }
 
@@ -793,11 +814,17 @@ impl TaskbarStyler {
                     fill_opacity_milli: 0,
                     stroke_opacity_milli: if appearance.show_border_line { 1000 } else { 0 },
                 });
-                let changed = effective_force
-                    || self.last_applied.get(&tb.hwnd)
-                        != Some(&(policy, appearance.show_border_line));
-                if changed && apply_swca_policy(hwnd, policy) {
-                    apply_border_line(hwnd, appearance.show_border_line, self.os_build);
+                let prev = self.last_applied.get(&tb.hwnd).copied();
+                let policy_changed = effective_force
+                    || prev != Some((policy, appearance.show_border_line));
+                if policy_changed && apply_swca_policy(hwnd, policy) {
+                    let border_changed = force_reapply
+                        || self.last_border_applied.get(&tb.hwnd) != Some(&appearance.show_border_line);
+                    if border_changed {
+                        apply_border_line(hwnd, appearance.show_border_line, self.os_build);
+                        self.last_border_applied
+                            .insert(tb.hwnd, appearance.show_border_line);
+                    }
                     self.last_applied
                         .insert(tb.hwnd, (policy, appearance.show_border_line));
                     self.restored_normal_hwnds.remove(&tb.hwnd);
@@ -837,7 +864,7 @@ impl TaskbarStyler {
                 self.tap_client.send_restore();
                 self.tap_connected_since = None;
                 tap_warning = Some(format!(
-                    "Windows build {} is outside the verified TAP range (22621-26300); using SWCA-only.",
+                    "Windows build {} is outside the verified TAP range (22621-27999); using SWCA-only.",
                     self.os_build
                 ));
                 false
@@ -884,6 +911,7 @@ impl TaskbarStyler {
         };
 
         self.last_applied.retain(|h, _| live_hwnds.contains(h));
+        self.last_border_applied.retain(|h, _| live_hwnds.contains(h));
         self.restored_normal_hwnds
             .retain(|h| live_hwnds.contains(h));
 
@@ -913,6 +941,7 @@ impl TaskbarStyler {
         };
         let _ = apply_swca_policy(hwnd, normal_policy);
         apply_border_line(hwnd, true, self.os_build);
+        self.last_border_applied.remove(&raw);
         // Send targeted stock repaint messages strictly ONCE per transition into Normal!
         if self.last_applied.remove(&raw).is_some() {
             notify_taskbar_stock_repaint(hwnd);
@@ -928,6 +957,7 @@ impl TaskbarStyler {
         self.tap_client.send_restore();
         restore_all_taskbars();
         self.last_applied.clear();
+        self.last_border_applied.clear();
         self.restored_normal_hwnds.clear();
         self.last_status.active_style = TaskbarStyle::Normal;
         self.last_status.styled_taskbar_count = 0;
@@ -983,7 +1013,12 @@ pub fn evaluate_monitor_window_flags(
         }
     }
 
-    if !has_fullscreen && quns.is_fullscreen_or_busy() && mon.is_primary {
+    // Only true exclusive D3D fullscreen (never `QUNS_BUSY`, which fires on ordinary maximized
+    // desktop windows) should force fullscreen taskbar fallback when no window covers >= 98%.
+    if !has_fullscreen
+        && matches!(quns, UserNotificationState::RunningD3dFullScreen)
+        && mon.is_primary
+    {
         has_fullscreen = true;
     }
 

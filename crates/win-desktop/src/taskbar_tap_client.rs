@@ -49,6 +49,7 @@ pub const TAP_DLL_FILENAME: &str = "sora_taskbar_tap.dll";
 /// Shared memory & named event IPC contract (must match `crates/taskbar-tap/src/watcher.rs`).
 pub const TAP_TARGETS_SHM_NAME: &str = r"Local\SoraAura.TaskbarClear.v1";
 pub const TAP_READY_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Ready.v1.";
+pub const TAP_BUILD_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Build.v1.";
 pub const TAP_WATCHING_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Watching.v1.";
 pub const TAP_CLEARED_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Cleared.v1.";
 pub const TAP_RETIRE_EVENT_NAME: &str = r"Local\SoraAura.TaskbarTap.Retire.v1";
@@ -112,11 +113,19 @@ windows_core::link!("kernel32.dll" "system" fn MapViewOfFile(
     dwnumberofbytestomap: usize
 ) -> *mut c_void);
 windows_core::link!("kernel32.dll" "system" fn UnmapViewOfFile(lpbaseaddress: *const c_void) -> BOOL);
+windows_core::link!("kernel32.dll" "system" fn CreateEventW(
+    lpeventattributes: *const c_void,
+    bmanualreset: BOOL,
+    binitialstate: BOOL,
+    lpname: *const u16
+) -> HANDLE);
 windows_core::link!("kernel32.dll" "system" fn OpenEventW(
     dwdesiredaccess: u32,
     binherithandle: BOOL,
     lpname: *const u16
 ) -> HANDLE);
+windows_core::link!("kernel32.dll" "system" fn SetEvent(hevent: HANDLE) -> BOOL);
+windows_core::link!("kernel32.dll" "system" fn ResetEvent(hevent: HANDLE) -> BOOL);
 windows_core::link!("kernel32.dll" "system" fn WaitForSingleObject(
     hhandle: HANDLE,
     dwmilliseconds: u32
@@ -129,9 +138,9 @@ windows_core::link!("user32.dll" "system" fn SetWindowsHookExW(
 ) -> *mut c_void);
 windows_core::link!("user32.dll" "system" fn UnhookWindowsHookEx(hhk: *mut c_void) -> BOOL);
 
-/// Returns `true` for Windows 11 builds verified with `sora_taskbar_tap.dll` (22H2–26H2).
+/// Returns `true` for Windows 11 builds verified with `sora_taskbar_tap.dll` (22H2–26H2+).
 pub const fn is_tested_tap_windows_build(os_build: u32) -> bool {
-    os_build >= 22621 && os_build <= 26300
+    os_build >= 22621 && os_build <= 27999
 }
 
 /// Legacy handshake helper retained for unit-test compatibility.
@@ -380,11 +389,64 @@ fn is_ready_in_explorer(pid: u32) -> bool {
     pid != 0 && event_is_signaled(&format!("{TAP_READY_EVENT_PREFIX}{pid}")).is_some()
 }
 
+fn is_build_ready_in_explorer(pid: u32, hash12: &str) -> bool {
+    pid != 0
+        && !hash12.is_empty()
+        && is_ready_in_explorer(pid)
+        && event_is_signaled(&format!("{TAP_BUILD_EVENT_PREFIX}{hash12}.{pid}")).is_some()
+}
+
 fn is_cleared_in_explorer(pid: u32) -> bool {
     pid != 0 && event_is_signaled(&format!("{TAP_CLEARED_EVENT_PREFIX}{pid}")) == Some(true)
 }
 
-fn load_tap_into_explorer_sync(shell_tray_raw: isize, pid: u32, tid: u32, dll_path: &Path) {
+fn compute_dll_hash12(dll_path: &Path) -> Option<String> {
+    let bytes = fs::read(dll_path).ok()?;
+    Some(content_hash_hex12(&bytes))
+}
+
+/// Signals `Local\SoraAura.TaskbarTap.Retire.v1` so an older in-process `sora_taskbar_tap.dll`
+/// unhooks its XAML watcher, restores surfaces, and drops `Ready.v1.<pid>` without restarting Explorer.
+fn retire_stale_tap_in_explorer(pid: u32) {
+    if !is_ready_in_explorer(pid) {
+        return;
+    }
+    let wide = to_wide_null(TAP_RETIRE_EVENT_NAME);
+    let h = unsafe { CreateEventW(core::ptr::null(), BOOL(1), BOOL(1), wide.as_ptr()) };
+    if h.is_invalid() || h.0.is_null() {
+        return;
+    }
+    unsafe {
+        let _ = SetEvent(h);
+    }
+    let started = Instant::now();
+    while is_ready_in_explorer(pid) && started.elapsed() < Duration::from_millis(2_500) {
+        thread::sleep(Duration::from_millis(50));
+    }
+    unsafe {
+        let _ = ResetEvent(h);
+        let _ = CloseHandle(h);
+    }
+    // Brief grace window after closing Retire event before hooking the replacement DLL.
+    thread::sleep(Duration::from_millis(60));
+}
+
+fn load_tap_into_explorer_sync(
+    shell_tray_raw: isize,
+    pid: u32,
+    tid: u32,
+    dll_path: &Path,
+    expected_hash12: &str,
+) {
+    if is_ready_in_explorer(pid) && !is_build_ready_in_explorer(pid, expected_hash12) {
+        info!(
+            explorer_pid = pid,
+            expected_build = expected_hash12,
+            "Retiring older in-process sora_taskbar_tap.dll before hot-loading updated build"
+        );
+        retire_stale_tap_in_explorer(pid);
+    }
+
     let staged = match stage_tap_dll_copy(dll_path, &default_tap_cache_dir()) {
         Ok(p) => p,
         Err(err) => {
@@ -426,7 +488,14 @@ fn load_tap_into_explorer_sync(shell_tray_raw: isize, pid: u32, tid: u32, dll_pa
     let _ = unsafe { PostMessageW(Some(hwnd), WM_NULL, windows::Win32::Foundation::WPARAM(0), windows::Win32::Foundation::LPARAM(0)) };
 
     let started = Instant::now();
-    while !is_ready_in_explorer(pid) && started.elapsed() < READY_WAIT_TIMEOUT {
+    let check_ready = || {
+        if expected_hash12.is_empty() {
+            is_ready_in_explorer(pid)
+        } else {
+            is_build_ready_in_explorer(pid, expected_hash12)
+        }
+    };
+    while !check_ready() && started.elapsed() < READY_WAIT_TIMEOUT {
         thread::sleep(Duration::from_millis(100));
     }
 
@@ -435,7 +504,7 @@ fn load_tap_into_explorer_sync(shell_tray_raw: isize, pid: u32, tid: u32, dll_pa
         let _ = FreeLibrary(hmod);
     }
 
-    if is_ready_in_explorer(pid) {
+    if check_ready() {
         info!(
             explorer_pid = pid,
             elapsed_ms = started.elapsed().as_millis() as u64,
@@ -459,6 +528,7 @@ fn load_tap_into_explorer_sync(shell_tray_raw: isize, pid: u32, tid: u32, dll_pa
 pub struct TaskbarTapClient {
     shm: Option<Arc<Mutex<TapSharedMem>>>,
     explorer_pid: Option<u32>,
+    expected_dll_hash12: Option<String>,
     last_published: Vec<TapTargetEntry>,
     last_load_attempt: Option<Instant>,
     loading: Arc<AtomicBool>,
@@ -485,15 +555,22 @@ impl TaskbarTapClient {
         Self {
             shm: None,
             explorer_pid: None,
+            expected_dll_hash12: None,
             last_published: Vec::new(),
             last_load_attempt: None,
             loading: Arc::new(AtomicBool::new(false)),
         }
     }
 
-    /// Returns `true` if `sora_taskbar_tap.dll` has attached inside the active `explorer.exe`.
+    /// Returns `true` if the current build of `sora_taskbar_tap.dll` is attached inside `explorer.exe`.
     pub fn is_ready(&self) -> bool {
-        self.explorer_pid.is_some_and(is_ready_in_explorer)
+        let Some(pid) = self.explorer_pid else {
+            return false;
+        };
+        match self.expected_dll_hash12.as_deref() {
+            Some(hash12) if !hash12.is_empty() => is_build_ready_in_explorer(pid, hash12),
+            _ => is_ready_in_explorer(pid),
+        }
     }
 
     /// Returns `true` ONLY when `sora_taskbar_tap.dll` confirms >= 1 taskbar background is hidden.
@@ -569,7 +646,13 @@ impl TaskbarTapClient {
             self.last_load_attempt = None;
         }
 
-        if is_ready_in_explorer(pid) {
+        if self.expected_dll_hash12.is_none()
+            && let Some(ref p) = resolve_tap_dll_path()
+        {
+            self.expected_dll_hash12 = compute_dll_hash12(p);
+        }
+
+        if self.is_ready() {
             return true;
         }
 
@@ -595,13 +678,17 @@ impl TaskbarTapClient {
             );
             return false;
         };
+        let expected_hash = compute_dll_hash12(&dll_path).unwrap_or_default();
+        if !expected_hash.is_empty() {
+            self.expected_dll_hash12 = Some(expected_hash.clone());
+        }
 
         let loading_flag = Arc::clone(&self.loading);
         let hwnd_raw = shell_tray_hwnd.0 as isize;
         let spawn = thread::Builder::new()
             .name("sora-tap-loader".to_string())
             .spawn(move || {
-                load_tap_into_explorer_sync(hwnd_raw, pid, tid, &dll_path);
+                load_tap_into_explorer_sync(hwnd_raw, pid, tid, &dll_path, &expected_hash);
                 loading_flag.store(false, Ordering::Release);
             });
         if let Err(err) = spawn {
@@ -609,7 +696,7 @@ impl TaskbarTapClient {
             debug!(error = %err, "failed to spawn sora-tap-loader thread");
         }
 
-        is_ready_in_explorer(pid)
+        self.is_ready()
     }
 
     /// Restores all taskbar surfaces by clearing the shared memory target list.

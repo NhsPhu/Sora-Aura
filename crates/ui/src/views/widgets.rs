@@ -248,38 +248,38 @@ pub struct AccentPreviewPalette {
     pub glow: Color32,
 }
 
-/// Resolves exact vibrant preview colors for any of the 6 `WidgetAccentTheme` palettes.
+/// Resolves calm, pearl-satin luxury preview colors matching the daemon's 6 `WidgetAccentTheme` palettes.
 pub const fn accent_preview_palette(theme: WidgetAccentTheme) -> AccentPreviewPalette {
     match theme {
         WidgetAccentTheme::AuraIce => AccentPreviewPalette {
-            primary: Color32::from_rgb(41, 108, 255),
-            secondary: Color32::from_rgb(140, 231, 255),
-            glow: Color32::from_rgb(45, 183, 242),
+            primary: Color32::from_rgb(91, 135, 245),
+            secondary: Color32::from_rgb(207, 224, 255),
+            glow: Color32::from_rgb(139, 180, 255),
         },
         WidgetAccentTheme::CyberViolet => AccentPreviewPalette {
-            primary: Color32::from_rgb(124, 58, 237),
-            secondary: Color32::from_rgb(232, 121, 249),
-            glow: Color32::from_rgb(192, 132, 252),
+            primary: Color32::from_rgb(139, 124, 246),
+            secondary: Color32::from_rgb(223, 200, 255),
+            glow: Color32::from_rgb(183, 166, 250),
         },
         WidgetAccentTheme::EmeraldPulse => AccentPreviewPalette {
-            primary: Color32::from_rgb(5, 150, 105),
-            secondary: Color32::from_rgb(52, 211, 153),
-            glow: Color32::from_rgb(16, 185, 129),
+            primary: Color32::from_rgb(52, 168, 127),
+            secondary: Color32::from_rgb(167, 240, 211),
+            glow: Color32::from_rgb(108, 214, 174),
         },
         WidgetAccentTheme::SolarAmber => AccentPreviewPalette {
-            primary: Color32::from_rgb(234, 88, 12),
-            secondary: Color32::from_rgb(251, 191, 36),
-            glow: Color32::from_rgb(245, 158, 11),
+            primary: Color32::from_rgb(224, 142, 69),
+            secondary: Color32::from_rgb(250, 217, 150),
+            glow: Color32::from_rgb(240, 183, 106),
         },
         WidgetAccentTheme::CrimsonRose => AccentPreviewPalette {
-            primary: Color32::from_rgb(225, 29, 72),
-            secondary: Color32::from_rgb(251, 113, 133),
-            glow: Color32::from_rgb(244, 63, 94),
+            primary: Color32::from_rgb(217, 92, 122),
+            secondary: Color32::from_rgb(251, 196, 208),
+            glow: Color32::from_rgb(238, 143, 164),
         },
         WidgetAccentTheme::MonochromeFrost => AccentPreviewPalette {
-            primary: Color32::from_rgb(148, 163, 184),
-            secondary: Color32::from_rgb(248, 250, 252),
-            glow: Color32::from_rgb(226, 232, 240),
+            primary: Color32::from_rgb(158, 166, 184),
+            secondary: Color32::from_rgb(244, 246, 250),
+            glow: Color32::from_rgb(216, 222, 233),
         },
     }
 }
@@ -298,11 +298,24 @@ pub const fn style_short_label(style: DesktopWidgetStyle) -> &'static str {
 /// Short subtitle describing each of the 5 card styles in the Inspector.
 pub const fn style_description(style: DesktopWidgetStyle) -> &'static str {
     match style {
-        DesktopWidgetStyle::ObsidianGlass => "Frosted card & accent rim",
+        DesktopWidgetStyle::ObsidianGlass => "Smoked frosted glass",
         DesktopWidgetStyle::MinimalFloating => "Frameless clean overlay",
-        DesktopWidgetStyle::LiquidAurora => "Dual-tone aurora glass",
-        DesktopWidgetStyle::CyberHud => "Chamfered tactical HUD",
-        DesktopWidgetStyle::NeonOutline => "Translucent glowing rim",
+        DesktopWidgetStyle::LiquidAurora => "Soft dual-tone silk glass",
+        DesktopWidgetStyle::CyberHud => "Chamfered precision frame",
+        DesktopWidgetStyle::NeonOutline => "Satin luminous rim",
+    }
+}
+
+pub const fn style_description_i18n(style: DesktopWidgetStyle, lang: UiLanguage) -> &'static str {
+    match lang {
+        UiLanguage::English => style_description(style),
+        UiLanguage::Vietnamese => match style {
+            DesktopWidgetStyle::ObsidianGlass => "Kính mờ khói tinh tế",
+            DesktopWidgetStyle::MinimalFloating => "Nổi tối giản không khung",
+            DesktopWidgetStyle::LiquidAurora => "Kính lụa cực quang dịu",
+            DesktopWidgetStyle::CyberHud => "Khung vát cạnh kỹ thuật",
+            DesktopWidgetStyle::NeonOutline => "Viền sáng lụa mảnh",
+        },
     }
 }
 
@@ -611,7 +624,7 @@ pub fn show_widgets_view(
                 // ============================================================
                 // 2. Live Telemetry / Status Strip (Compact 4-chip OLED bar)
                 // ============================================================
-                render_live_telemetry_strip(ui, p, studio, settings, telemetry);
+                render_live_telemetry_strip(ui, p, studio, lang, settings, telemetry);
 
                 // ============================================================
                 // 3. 2-Pane Wallpaper Engine Studio Workspace
@@ -1177,6 +1190,7 @@ fn render_live_telemetry_strip(
     ui: &mut Ui,
     p: &ThemePalette,
     studio: &StudioTheme,
+    lang: UiLanguage,
     settings: &DesktopWidgetsSettings,
     telemetry: &DaemonTelemetry,
 ) {
@@ -1185,9 +1199,12 @@ fn render_live_telemetry_strip(
     let music_text = match &dw.music_title {
         Some(title) if !title.trim().is_empty() => {
             let truncated = truncate_label(title, 22);
-            format!("Music: {truncated}")
+            match lang {
+                UiLanguage::Vietnamese => format!("Nhạc: {truncated}"),
+                UiLanguage::English => format!("Music: {truncated}"),
+            }
         }
-        _ => "Music: Idle".to_string(),
+        _ => tr(lang, "Nhạc: Đang nghỉ", "Music: Idle").to_string(),
     };
     let (music_bg, music_fg) = if dw.music_playing {
         (p.accent_subtle, p.on_accent_subtle)
@@ -1203,8 +1220,11 @@ fn render_live_telemetry_strip(
                 format_temperature(temp_c, settings.weather.unit)
             )
         }
-        (city, None) if !city.is_empty() => format!("Weather: {}", truncate_label(city, 16)),
-        _ => "Weather: Not set".to_string(),
+        (city, None) if !city.is_empty() => match lang {
+            UiLanguage::Vietnamese => format!("Thời tiết: {}", truncate_label(city, 16)),
+            UiLanguage::English => format!("Weather: {}", truncate_label(city, 16)),
+        },
+        _ => tr(lang, "Thời tiết: Chưa chọn", "Weather: Not set").to_string(),
     };
     let (weather_bg, weather_fg) = if dw.weather_temp_c.is_some() {
         (p.info_subtle, p.on_info_subtle)
@@ -1213,9 +1233,17 @@ fn render_live_telemetry_strip(
     };
 
     let (audio_text, audio_bg, audio_fg) = if dw.audio_active {
-        ("Audio: Live 16-band", p.success_subtle, p.on_success_subtle)
+        (
+            tr(lang, "Âm thanh: 16 băng trực tiếp", "Audio: Live 16-band"),
+            p.success_subtle,
+            p.on_success_subtle,
+        )
     } else {
-        ("Audio: Silent (0 FPS)", p.surface_elevated, p.text_secondary)
+        (
+            tr(lang, "Âm thanh: Im lặng (0 FPS)", "Audio: Silent (0 FPS)"),
+            p.surface_elevated,
+            p.text_secondary,
+        )
     };
 
     let timer_secs = if dw.timer_running || dw.timer_remaining_secs > 0 {
@@ -1224,13 +1252,16 @@ fn render_live_telemetry_strip(
         u64::from(settings.timer.countdown_secs)
     };
     let timer_state = if dw.timer_finished {
-        "Done"
+        tr(lang, "Xong", "Done")
     } else if dw.timer_running {
-        "Live"
+        tr(lang, "Đang chạy", "Live")
     } else {
-        "Idle"
+        tr(lang, "Chờ", "Idle")
     };
-    let timer_text = format!("Timer: {} ({timer_state})", format_countdown(timer_secs));
+    let timer_text = match lang {
+        UiLanguage::Vietnamese => format!("Hẹn giờ: {} ({timer_state})", format_countdown(timer_secs)),
+        UiLanguage::English => format!("Timer: {} ({timer_state})", format_countdown(timer_secs)),
+    };
     let (timer_bg, timer_fg) = if dw.timer_finished {
         (p.warning_subtle, p.on_warning_subtle)
     } else if dw.timer_running {
@@ -2376,68 +2407,55 @@ fn paint_widget_mini_stage(
                     );
                 }
                 ClockTemplate::EditorialPoster => {
-                    // Subtle vertical weekday micro-strip + crisp vertical accent bar on left
+                    // Clean Swiss Editorial layout: delicate left accent rail + crisp day numeral above +
+                    // horizontal hairline + separated MONTH & tabular time below (zero overlap!)
                     let rail_x = inner.left() + 14.0;
                     for i in 0..5 {
                         let y = inner.top() + 9.0 + (i as f32) * 9.5;
                         painter.line_segment(
                             [pos2(inner.left() + 4.0, y), pos2(inner.left() + 8.0, y)],
-                            Stroke::new(1.0, with_alpha(p.text_muted, 150)),
+                            Stroke::new(1.0, with_alpha(p.text_muted, 130)),
                         );
                     }
                     painter.line_segment(
-                        [pos2(rail_x, inner.top() + 3.0), pos2(rail_x, inner.bottom() - 3.0)],
-                        Stroke::new(1.6, with_alpha(accent.primary, 190)),
+                        [pos2(rail_x, inner.top() + 4.0), pos2(rail_x, inner.bottom() - 4.0)],
+                        Stroke::new(1.4, with_alpha(accent.primary, 175)),
                     );
                     painter.line_segment(
-                        [
-                            pos2(rail_x, inner.top() + 3.0),
-                            pos2(rail_x, inner.center().y),
-                        ],
-                        Stroke::new(1.6, accent.secondary),
+                        [pos2(rail_x, inner.top() + 4.0), pos2(rail_x, inner.center().y)],
+                        Stroke::new(1.4, accent.secondary),
                     );
 
-                    // Giant bold live day number in accent color behind overlapping crisp white MONTH
                     let body_cx = (rail_x + inner.right()) * 0.5;
-                    let hero_y = inner.center().y - 5.0;
+                    let day_y = inner.top() + inner.height() * 0.30;
                     let day_num = now.format("%d").to_string();
                     painter.text(
-                        pos2(body_cx + 1.0, hero_y + 1.0),
-                        Align2::CENTER_CENTER,
-                        &day_num,
-                        FontId::monospace(31.0),
-                        with_alpha(p.surface_sunken, 180),
-                    );
-                    painter.text(
-                        pos2(body_cx, hero_y),
+                        pos2(body_cx, day_y),
                         Align2::CENTER_CENTER,
                         day_num,
-                        FontId::monospace(31.0),
-                        with_alpha(accent.secondary, 165),
+                        FontId::monospace(24.0),
+                        p.text,
+                    );
+                    // Whisper-thin editorial separator rule
+                    let rule_y = inner.top() + inner.height() * 0.56;
+                    painter.line_segment(
+                        [pos2(body_cx - 24.0, rule_y), pos2(body_cx + 24.0, rule_y)],
+                        Stroke::new(0.85, with_alpha(accent.secondary, 110)),
                     );
                     let month_abbr = now.format("%b").to_string().to_uppercase();
-                    // Subtle dark shadow + crisp pure-white uppercase month right across the middle
                     painter.text(
-                        pos2(body_cx + 0.8, hero_y + 0.8),
-                        Align2::CENTER_CENTER,
-                        &month_abbr,
-                        FontId::proportional(13.0),
-                        with_alpha(Color32::BLACK, 190),
-                    );
-                    painter.text(
-                        pos2(body_cx, hero_y),
+                        pos2(body_cx, inner.top() + inner.height() * 0.72),
                         Align2::CENTER_CENTER,
                         month_abbr,
-                        FontId::proportional(13.0),
-                        Color32::WHITE,
+                        FontId::proportional(10.0),
+                        accent.secondary,
                     );
-                    // Small tabular time centered underneath
                     painter.text(
-                        pos2(body_cx, inner.bottom() - 4.5),
+                        pos2(body_cx, inner.bottom() - 4.0),
                         Align2::CENTER_CENTER,
                         format!("{hh:02}:{mm:02}"),
                         FontId::monospace(9.5),
-                        p.text_secondary,
+                        p.text_muted,
                     );
                 }
                 ClockTemplate::ScriptOverlap => {
@@ -2648,7 +2666,8 @@ fn paint_widget_mini_stage(
                     );
                 }
                 WeatherTemplate::EditorialWeather => {
-                    // Giant translucent temperature (`28°`) behind overlapping crisp white condition
+                    // Clean refined editorial split: crisp hero temperature on left, vertical hairline,
+                    // condition & city cleanly stacked to the right (zero text overlap!)
                     let temp_val = dw.weather_temp_c.unwrap_or(28.0);
                     let temp_hero = match settings.weather.unit {
                         TemperatureUnit::Celsius => format!("{:.0}°", temp_val.round()),
@@ -2656,56 +2675,43 @@ fn paint_widget_mini_stage(
                             format!("{:.0}°", (temp_val * 9.0 / 5.0 + 32.0).round())
                         }
                     };
-                    let hero_pos = pos2(inner.left() + 6.0, inner.center().y - 5.0);
                     painter.text(
-                        pos2(hero_pos.x + 1.0, hero_pos.y + 1.0),
-                        Align2::LEFT_CENTER,
-                        &temp_hero,
-                        FontId::monospace(28.0),
-                        with_alpha(p.surface_sunken, 165),
-                    );
-                    painter.text(
-                        hero_pos,
+                        pos2(inner.left() + 6.0, inner.center().y - 2.0),
                         Align2::LEFT_CENTER,
                         temp_hero,
-                        FontId::monospace(28.0),
-                        with_alpha(accent.secondary, 110),
+                        FontId::monospace(24.0),
+                        p.text,
                     );
-                    // Crisp white overlapping condition text right across the giant degree numeral
-                    let cond_pos = pos2(inner.left() + 10.0, inner.center().y - 3.0);
+                    let div_x = inner.left() + 56.0;
+                    painter.line_segment(
+                        [pos2(div_x, inner.top() + 8.0), pos2(div_x, inner.bottom() - 8.0)],
+                        Stroke::new(1.0, with_alpha(accent.secondary, 95)),
+                    );
                     painter.text(
-                        pos2(cond_pos.x + 0.8, cond_pos.y + 0.8),
+                        pos2(div_x + 8.0, inner.center().y - 9.0),
                         Align2::LEFT_CENTER,
                         "CLEAR SKY",
-                        FontId::proportional(10.5),
-                        with_alpha(Color32::BLACK, 195),
+                        FontId::proportional(10.0),
+                        p.text,
                     );
                     painter.text(
-                        cond_pos,
+                        pos2(div_x + 8.0, inner.center().y + 7.0),
                         Align2::LEFT_CENTER,
-                        "CLEAR SKY",
-                        FontId::proportional(10.5),
-                        Color32::WHITE,
-                    );
-                    // Subtle city tag & thin accent underline below
-                    painter.text(
-                        pos2(inner.left() + 8.0, inner.bottom() - 4.5),
-                        Align2::LEFT_CENTER,
-                        truncate_label(&city_lbl, 14),
-                        FontId::proportional(8.8),
+                        truncate_label(&city_lbl, 12),
+                        FontId::proportional(9.0),
                         accent.secondary,
                     );
-                    // Mini weather icon badge on top-right
+                    // Soft-framed weather icon badge on top-right
                     let ic_c = pos2(inner.right() - 14.0, inner.top() + 14.0);
-                    painter.circle_filled(ic_c, 11.5, with_alpha(accent.primary, 48));
+                    painter.circle_filled(ic_c, 11.0, with_alpha(accent.primary, 38));
                     painter.circle_stroke(
                         ic_c,
-                        11.5,
-                        Stroke::new(0.85, with_alpha(accent.secondary, 150)),
+                        11.0,
+                        Stroke::new(0.85, with_alpha(accent.secondary, 120)),
                     );
                     paint_icon(
                         painter,
-                        Rect::from_center_size(ic_c, vec2(14.0, 14.0)),
+                        Rect::from_center_size(ic_c, vec2(13.0, 13.0)),
                         Icon::Weather,
                         accent.secondary,
                     );
@@ -3417,6 +3423,7 @@ fn render_widget_inspector(
                             &mut cols[idx],
                             p,
                             studio,
+                            lang,
                             style,
                             inst.accent_theme,
                             selected,
@@ -3447,7 +3454,7 @@ fn render_widget_inspector(
                 });
             } else if let Some(&style) = chunk.first() {
                 let selected = inst.style == style;
-                if selectable_style_card(ui, p, studio, style, inst.accent_theme, selected)
+                if selectable_style_card(ui, p, studio, lang, style, inst.accent_theme, selected)
                     .accessible_name(format!("Card Style: {}", style.display_label()))
                     .clicked()
                     && !selected
@@ -4534,7 +4541,11 @@ fn render_widget_specific_controls(
             if inspector_toggle_row(
                 ui,
                 p,
-                "Sync 16-Band Audio to WGSL Shaders",
+                tr(
+                    lang,
+                    "Đồng bộ 16 băng âm thanh vào WGSL Shader",
+                    "Sync 16-Band Audio to WGSL Shaders",
+                ),
                 &mut settings.audio_visualizer.feed_wgsl_shaders,
                 "Toggle: Sync 16-Band Audio to WGSL Shaders",
             ) {
@@ -4551,14 +4562,14 @@ fn render_widget_specific_controls(
             changed |= inspector_toggle_row(
                 ui,
                 p,
-                "Show Session Totals",
+                tr(lang, "Hiện tổng lưu lượng phiên", "Show Session Totals"),
                 &mut settings.network_battery.show_session_totals,
                 "Toggle: Show Session Totals",
             );
             changed |= inspector_toggle_row(
                 ui,
                 p,
-                "Show Traffic Graph",
+                tr(lang, "Hiện biểu đồ lưu lượng", "Show Traffic Graph"),
                 &mut settings.network_battery.show_graph,
                 "Toggle: Show Traffic Graph",
             );
@@ -4625,7 +4636,7 @@ fn render_widget_specific_controls(
                     ui,
                     p,
                     studio,
-                    "Work Duration",
+                    tr(lang, "Thời gian làm việc", "Work Duration"),
                     &mut settings.timer.pomodoro_work_mins,
                     5,
                     5,
@@ -4636,7 +4647,7 @@ fn render_widget_specific_controls(
                     ui,
                     p,
                     studio,
-                    "Break Duration",
+                    tr(lang, "Thời gian nghỉ", "Break Duration"),
                     &mut settings.timer.pomodoro_break_mins,
                     1,
                     1,
@@ -4656,7 +4667,7 @@ fn render_widget_specific_controls(
             if inspector_toggle_row(
                 ui,
                 p,
-                "Sound Alert",
+                tr(lang, "Âm báo khi hết giờ", "Sound Alert"),
                 &mut settings.timer.sound_alert,
                 "Toggle: Timer Sound Alert",
             ) {
@@ -4800,10 +4811,12 @@ fn accent_swatch_button(
     resp
 }
 
+#[allow(clippy::too_many_arguments)]
 fn selectable_style_card(
     ui: &mut Ui,
     p: &ThemePalette,
     studio: &StudioTheme,
+    lang: UiLanguage,
     style: DesktopWidgetStyle,
     accent_theme: WidgetAccentTheme,
     selected: bool,
@@ -4891,7 +4904,7 @@ fn selectable_style_card(
         painter.text(
             pos2(rect.left() + 9.0, rect.top() + 31.0),
             Align2::LEFT_CENTER,
-            style_description(style),
+            style_description_i18n(style, lang),
             FontId::proportional(10.0),
             p.text_muted,
         );

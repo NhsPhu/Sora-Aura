@@ -885,34 +885,34 @@ mod tests {
     fn tokens_json_deserializes_all_dark_and_light_colors_non_transparent() {
         let studio = StudioTheme::load_embedded().expect("tokens.json must deserialize cleanly");
 
-        // Verify exact Sora Aura Blue & Black palette hex values
-        assert_eq!(studio.dark.surface_sunken, Color32::from_rgb(0x00, 0x00, 0x00)); // Pure Void
-        assert_eq!(studio.dark.bg, Color32::from_rgb(0x0A, 0x0E, 0x17)); // Obsidian
-        assert_eq!(studio.dark.surface_section, Color32::from_rgb(0x0F, 0x13, 0x1D)); // Deep Section
-        assert_eq!(studio.dark.surface, Color32::from_rgb(0x15, 0x19, 0x25)); // Deep Slate
-        assert_eq!(studio.dark.surface_elevated, Color32::from_rgb(0x20, 0x26, 0x33)); // Elevated Dark
-        assert_eq!(studio.dark.border, Color32::from_rgb(0x1E, 0x24, 0x33));
-        assert_eq!(studio.dark.border_card, Color32::from_rgb(0x24, 0x2A, 0x3B));
-        assert_eq!(studio.dark.border_strong, Color32::from_rgb(0x44, 0x48, 0x52)); // Steel Border
+        // Verify Calm Graphite & Soft Sapphire palette hex values
+        assert_eq!(studio.dark.surface_sunken, Color32::from_rgb(0x0B, 0x0C, 0x0E));
+        assert_eq!(studio.dark.bg, Color32::from_rgb(0x11, 0x12, 0x15));
+        assert_eq!(studio.dark.surface_section, Color32::from_rgb(0x16, 0x18, 0x1C));
+        assert_eq!(studio.dark.surface, Color32::from_rgb(0x1B, 0x1E, 0x24));
+        assert_eq!(studio.dark.surface_elevated, Color32::from_rgb(0x23, 0x27, 0x2F));
+        assert_eq!(studio.dark.border, Color32::from_rgb(0x26, 0x2A, 0x32));
+        assert_eq!(studio.dark.border_card, Color32::from_rgb(0x2C, 0x31, 0x3B));
+        assert_eq!(studio.dark.border_strong, Color32::from_rgb(0x45, 0x4C, 0x59));
 
-        assert_eq!(studio.dark.accent_cyan, Color32::from_rgb(0x8C, 0xE7, 0xFF)); // Ice Cyan
-        assert_eq!(studio.dark.accent_sky, Color32::from_rgb(0x2D, 0xB7, 0xF2)); // Sky Pulse
-        assert_eq!(studio.dark.focus_ring, Color32::from_rgb(0x29, 0x6C, 0xFF)); // Electric Blue
-        assert_eq!(studio.dark.accent, Color32::from_rgb(0x28, 0x6B, 0xFF)); // Electric Blue (AA CTA)
-        assert_eq!(studio.dark.accent_pressed, Color32::from_rgb(0x00, 0x53, 0xDB)); // Cobalt Deep
-        assert_eq!(studio.dark.accent_royal, Color32::from_rgb(0x00, 0x3E, 0xA8)); // Royal Navy
-        assert_eq!(studio.dark.accent_subtle, Color32::from_rgb(0x00, 0x17, 0x4B)); // Midnight Blue
-        assert_eq!(studio.dark.on_accent_subtle, Color32::from_rgb(0x8C, 0xE7, 0xFF)); // Ice Cyan
-        assert_eq!(studio.dark.accent_text, Color32::from_rgb(0x7B, 0xD0, 0xFF)); // Telemetry Accent
-        assert_eq!(studio.dark.accent_eyebrow, Color32::from_rgb(0x90, 0xAB, 0xFF)); // Periwinkle
-        assert_eq!(studio.dark.text, Color32::from_rgb(0xEB, 0xED, 0xFB)); // Cool White
-        assert_eq!(studio.dark.text_muted, Color32::from_rgb(0xA7, 0xAB, 0xB7)); // Mist Gray
-        assert_eq!(studio.dark.danger, Color32::from_rgb(0xFF, 0x71, 0x6C)); // Coral Alert
-        assert_eq!(studio.dark.toast_bg, Color32::from_rgb(0x00, 0x3E, 0xA8)); // Royal Navy
-        assert_eq!(studio.dark.toast_border, Color32::from_rgb(0x2D, 0xB7, 0xF2)); // Sky Pulse
+        assert_eq!(studio.dark.accent_cyan, Color32::from_rgb(0xBD, 0xD4, 0xFF));
+        assert_eq!(studio.dark.accent_sky, Color32::from_rgb(0x7C, 0xA8, 0xF5));
+        assert_eq!(studio.dark.focus_ring, Color32::from_rgb(0x5B, 0x87, 0xF5));
+        assert_eq!(studio.dark.accent, Color32::from_rgb(0x3A, 0x6B, 0xE0));
+        assert_eq!(studio.dark.accent_pressed, Color32::from_rgb(0x25, 0x4D, 0xB3));
+        assert_eq!(studio.dark.accent_royal, Color32::from_rgb(0x28, 0x4C, 0xA8));
+        assert_eq!(studio.dark.accent_subtle, Color32::from_rgb(0x1C, 0x25, 0x38));
+        assert_eq!(studio.dark.on_accent_subtle, Color32::from_rgb(0xD8, 0xE4, 0xFF));
+        assert_eq!(studio.dark.accent_text, Color32::from_rgb(0x8F, 0xB4, 0xFF));
+        assert_eq!(studio.dark.accent_eyebrow, Color32::from_rgb(0xA3, 0xB8, 0xE8));
+        assert_eq!(studio.dark.text, Color32::from_rgb(0xF2, 0xF4, 0xF8));
+        assert_eq!(studio.dark.text_muted, Color32::from_rgb(0x96, 0x9E, 0xAE));
+        assert_eq!(studio.dark.danger, Color32::from_rgb(0xEB, 0x73, 0x73));
+        assert_eq!(studio.dark.toast_bg, Color32::from_rgb(0x1F, 0x29, 0x3D));
+        assert_eq!(studio.dark.toast_border, Color32::from_rgb(0x4E, 0x74, 0xCC));
 
-        assert_eq!(studio.light.accent, Color32::from_rgb(0x1D, 0x5C, 0xE6));
-        assert_eq!(studio.light.bg, Color32::from_rgb(0xF2, 0xF5, 0xFA));
+        assert_eq!(studio.light.accent, Color32::from_rgb(0x2D, 0x5C, 0xD6));
+        assert_eq!(studio.light.bg, Color32::from_rgb(0xF5, 0xF6, 0xF8));
 
         // Verify every dark & light color token parsed into an opaque valid Color32
         for (name, color) in studio.dark.all_colors() {

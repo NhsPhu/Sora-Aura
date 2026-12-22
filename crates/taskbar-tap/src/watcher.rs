@@ -17,6 +17,7 @@ pub const MAX_ANCESTOR_HOPS: usize = 16;
 /// Shared memory & named event IPC contract between `SoraAuraDaemon.exe` and `sora_taskbar_tap.dll`.
 pub const TAP_TARGETS_SHM_NAME: &str = r"Local\SoraAura.TaskbarClear.v1";
 pub const TAP_READY_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Ready.v1.";
+pub const TAP_BUILD_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Build.v1.";
 pub const TAP_WATCHING_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Watching.v1.";
 pub const TAP_CLEARED_EVENT_PREFIX: &str = r"Local\SoraAura.TaskbarTap.Cleared.v1.";
 pub const TAP_RETIRE_EVENT_NAME: &str = r"Local\SoraAura.TaskbarTap.Retire.v1";
@@ -337,23 +338,27 @@ impl VisualTreeTracker {
             None => return false,
         };
 
+        let mut saw_taskbar_frame = false;
         for _ in 0..MAX_ANCESTOR_HOPS {
             if cursor == 0 {
-                return false;
+                break;
             }
             let Some(node) = self.nodes.get(&cursor) else {
-                return false;
+                break;
             };
-            if is_taskbar_ancestor_type(&node.elem_type) {
-                return true;
+            if is_flyout_or_popup_ancestor(&node.elem_type, &node.name) {
+                return false;
+            }
+            if is_taskbar_frame_ancestor(&node.elem_type, &node.name) {
+                saw_taskbar_frame = true;
             }
             if node.parent == cursor {
-                return false;
+                break;
             }
             cursor = node.parent;
         }
 
-        false
+        saw_taskbar_frame
     }
 }
 
@@ -365,8 +370,28 @@ fn classify_target_name(name: &str) -> Option<TargetElementKind> {
     }
 }
 
-fn is_taskbar_ancestor_type(elem_type: &str) -> bool {
-    elem_type == "Taskbar.TaskbarFrame" || elem_type == "Taskbar.TaskbarBackground"
+fn is_taskbar_frame_ancestor(elem_type: &str, name: &str) -> bool {
+    elem_type == "Taskbar.TaskbarFrame"
+        || elem_type.ends_with(".TaskbarFrame")
+        || name == "TaskbarFrame"
+}
+
+fn is_flyout_or_popup_ancestor(elem_type: &str, name: &str) -> bool {
+    elem_type.contains("Flyout")
+        || name.contains("Flyout")
+        || elem_type.ends_with(".Popup")
+        || elem_type == "Popup"
+}
+
+/// Extracts the 12-char hex content hash from a staged TAP DLL path
+/// (`...\sora_taskbar_tap.<hash12>.dll` -> `Some("<hash12>")`).
+pub fn extract_tap_dll_build_tag(path_str: &str) -> Option<String> {
+    let filename = path_str.rsplit(['\\', '/']).next()?;
+    let lower = filename.to_ascii_lowercase();
+    let mid = lower
+        .strip_prefix("sora_taskbar_tap.")?
+        .strip_suffix(".dll")?;
+    (mid.len() == 12 && mid.bytes().all(|b| b.is_ascii_hexdigit())).then(|| mid.to_string())
 }
 
 #[cfg(test)]
@@ -525,5 +550,30 @@ mod tests {
             resolve_target_opacity(None, TargetElementKind::BackgroundStroke, &targets, 2),
             None
         );
+    }
+
+    #[test]
+    fn ignores_win11_26h2_hover_and_overflow_flyout_taskbar_backgrounds() {
+        let mut tracker = VisualTreeTracker::new();
+
+        // Win11 26H2 taskbar thumbnail hover preview uses `Taskbar.TaskbarBackground` inside `Taskbar.FlyoutFrame`!
+        assert!(tracker.on_add(0, 300, "Taskbar.FlyoutFrame".into(), "".into()).is_empty());
+        assert!(tracker.on_add(300, 301, "Windows.UI.Xaml.Controls.Border".into(), "HoverFlyoutBackground".into()).is_empty());
+        assert!(tracker.on_add(301, 302, "Taskbar.TaskbarBackground".into(), "HoverFlyoutBackgroundControl".into()).is_empty());
+        assert!(tracker.on_add(302, 303, "Windows.UI.Xaml.Controls.Grid".into(), "".into()).is_empty());
+        assert!(tracker.on_add(303, 304, "Windows.UI.Xaml.Shapes.Rectangle".into(), "BackgroundFill".into()).is_empty());
+        assert!(tracker.on_add(303, 305, "Windows.UI.Xaml.Shapes.Rectangle".into(), "BackgroundStroke".into()).is_empty());
+
+        // Overflow flyout border must also never match.
+        assert!(tracker.on_add(0, 310, "Windows.UI.Xaml.Controls.Border".into(), "OverflowFlyoutBackgroundBorder".into()).is_empty());
+        assert!(tracker.on_add(310, 311, "Taskbar.TaskbarBackground".into(), "".into()).is_empty());
+        assert!(tracker.on_add(311, 312, "Windows.UI.Xaml.Shapes.Rectangle".into(), "BackgroundFill".into()).is_empty());
+
+        assert_eq!(tracker.tracked_count(), 0);
+        assert_eq!(
+            extract_tap_dll_build_tag(r"C:\Users\u\AppData\Local\SoraAura\cache\tap\sora_taskbar_tap.a69905dbcd54.dll"),
+            Some("a69905dbcd54".to_string())
+        );
+        assert_eq!(extract_tap_dll_build_tag(r"D:\Save\SoraAura\ext\sora_taskbar_tap.dll"), None);
     }
 }

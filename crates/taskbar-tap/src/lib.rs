@@ -53,9 +53,10 @@ use windows_core::{
 };
 
 use crate::watcher::{
-    TAP_CLEARED_EVENT_PREFIX, TAP_MAX_TARGETS, TAP_READY_EVENT_PREFIX, TAP_RETIRE_EVENT_NAME,
-    TAP_SHM_VERSION_MAGIC, TAP_TARGETS_SHM_NAME, TAP_WATCHING_EVENT_PREFIX, TapTargetEntry,
-    TapTargetList, TargetElementKind, VisualTreeTracker, resolve_target_opacity,
+    TAP_BUILD_EVENT_PREFIX, TAP_CLEARED_EVENT_PREFIX, TAP_MAX_TARGETS, TAP_READY_EVENT_PREFIX,
+    TAP_RETIRE_EVENT_NAME, TAP_SHM_VERSION_MAGIC, TAP_TARGETS_SHM_NAME, TAP_WATCHING_EVENT_PREFIX,
+    TapTargetEntry, TapTargetList, TargetElementKind, VisualTreeTracker, extract_tap_dll_build_tag,
+    resolve_target_opacity,
 };
 use crate::xamlom::{
     BASE_VALUE_SOURCE_LOCAL, IDesktopWindowXamlSource, IDesktopWindowXamlSourceNative,
@@ -437,6 +438,20 @@ fn count_explorer_taskbar_windows() -> usize {
     n
 }
 
+fn current_module_build_tag(hmod: *mut c_void) -> Option<String> {
+    if hmod.is_null() {
+        return None;
+    }
+    let mut path_buf = [0u16; 520];
+    let path_len =
+        unsafe { GetModuleFileNameW(hmod, path_buf.as_mut_ptr(), path_buf.len() as u32) } as usize;
+    if path_len == 0 || path_len >= path_buf.len() {
+        return None;
+    }
+    let dll_path = String::from_utf16_lossy(&path_buf[..path_len]);
+    extract_tap_dll_build_tag(&dll_path)
+}
+
 fn is_in_explorer_exe() -> bool {
     let mut buf = [0u16; 260];
     let len = unsafe { GetModuleFileNameW(core::ptr::null_mut(), buf.as_mut_ptr(), buf.len() as u32) }
@@ -502,9 +517,14 @@ pub unsafe extern "system" fn DllMain(
         return BOOL(1);
     }
 
-    // Already attached in this Explorer instance -> nothing more to do.
-    let ready_name = format!("{TAP_READY_EVENT_PREFIX}{}", unsafe { GetCurrentProcessId() });
-    if event_exists(&ready_name) {
+    // Already attached with this exact DLL build in this Explorer instance -> nothing more to do.
+    let pid = unsafe { GetCurrentProcessId() };
+    if let Some(tag) = current_module_build_tag(hinst.0) {
+        let build_ev = format!("{TAP_BUILD_EVENT_PREFIX}{tag}.{pid}");
+        if event_exists(&build_ev) {
+            return BOOL(1);
+        }
+    } else if event_exists(&format!("{TAP_READY_EVENT_PREFIX}{pid}")) {
         return BOOL(1);
     }
 
@@ -611,6 +631,14 @@ fn install_xaml_tap_thread() {
     }
     let dll_path = String::from_utf16_lossy(&path_buf[..path_len]);
     tap_log(&format!("install: loaded into explorer.exe from {dll_path}"));
+
+    // If an older TAP DLL build is mid-retire, wait up to 1.5s for the retire signal to clear.
+    for _ in 0..30 {
+        if !retire_requested() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
 
     let (fw_name, init_fn) = match resolve_xaml_diag_init() {
         Some(pair) => pair,
@@ -1324,7 +1352,9 @@ fn run_tap_session(shared: Arc<TapShared>) {
         advise_hr.0 as u32
     ));
 
-    let _ready_ev = create_named_event(&format!("{TAP_READY_EVENT_PREFIX}{pid}"), true);
+    let ready_ev = create_named_event(&format!("{TAP_READY_EVENT_PREFIX}{pid}"), true);
+    let build_ev = current_module_build_tag(G_MODULE.load(Ordering::Acquire) as *mut c_void)
+        .and_then(|tag| create_named_event(&format!("{TAP_BUILD_EVENT_PREFIX}{tag}.{pid}"), true));
 
     let mut blind = advise_hr.is_err();
     if blind {
@@ -1346,6 +1376,8 @@ fn run_tap_session(shared: Arc<TapShared>) {
             retire_session(&shared, &vts_base, &watcher_cb);
             drop(cleared_ev);
             drop(watching_ev);
+            drop(build_ev);
+            drop(ready_ev);
             return;
         }
 

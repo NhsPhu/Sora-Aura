@@ -218,20 +218,28 @@ pub fn show_import_modal(
 
             if !state.scanned.is_empty() || !state.scan_errors.is_empty() {
                 ui.horizontal(|ui| {
+                    let sup_label = match lang {
+                        UiLanguage::Vietnamese => format!("{supported_count} mục hợp lệ"),
+                        UiLanguage::English => format!("{supported_count} Supported"),
+                    };
                     status_pill(
                         ui,
                         studio,
                         Icon::CheckCircle,
-                        &format!("{supported_count} Supported"),
+                        &sup_label,
                         p.success_subtle,
                         p.on_success_subtle,
                     );
                     if rejected_count > 0 {
+                        let rej_label = match lang {
+                            UiLanguage::Vietnamese => format!("{rejected_count} không hỗ trợ"),
+                            UiLanguage::English => format!("{rejected_count} Rejected / Unsupported"),
+                        };
                         status_pill(
                             ui,
                             studio,
                             Icon::AlertTriangle,
-                            &format!("{rejected_count} Rejected / Unsupported"),
+                            &rej_label,
                             p.danger_subtle,
                             p.on_danger_subtle,
                         );
@@ -341,12 +349,16 @@ pub fn show_import_modal(
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let can_import = supported_count > 0;
+                    let import_btn_label = match lang {
+                        UiLanguage::Vietnamese => format!("Nhập {supported_count} mục hợp lệ"),
+                        UiLanguage::English => format!("Import {supported_count} Supported"),
+                    };
                     ui.add_enabled_ui(can_import, |ui| {
                         if primary_button(
                             ui,
                             p,
                             studio,
-                            &format!("Import {supported_count} Supported"),
+                            &import_btn_label,
                             Some(Icon::CheckCircle),
                         )
                         .clicked()

@@ -76,6 +76,7 @@ const CRASH_WINDOW_SECS: i64 = 600;
 const MAX_CRASHES_IN_WINDOW: usize = 3;
 
 static CRASH_LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
+static SENTINEL_PATH: OnceLock<PathBuf> = OnceLock::new();
 
 fn append_local_crash_log(summary: &str) {
     if let Some(path) = CRASH_LOG_PATH.get() {
@@ -214,15 +215,21 @@ unsafe extern "system" fn daemon_wnd_proc(
         }
         WM_POWERBROADCAST | WM_WTSSESSION_CHANGE => {
             STA_POWER_WATCHER.with(|cell| {
-                if let Some(watcher) = cell.borrow_mut().as_mut()
-                    && watcher.handle_window_message(msg, wparam.0, lparam.0) {
-                        POWER_DIRTY_FLAG.store(true, Ordering::Release);
-                    }
+                if let Ok(mut borrow) = cell.try_borrow_mut()
+                    && let Some(watcher) = borrow.as_mut()
+                    && watcher.handle_window_message(msg, wparam.0, lparam.0)
+                {
+                    POWER_DIRTY_FLAG.store(true, Ordering::Release);
+                }
             });
             LRESULT(1)
         }
         WM_HOTKEY => {
-            FIRED_HOTKEYS.with(|cell| cell.borrow_mut().push(wparam.0 as i32));
+            FIRED_HOTKEYS.with(|cell| {
+                if let Ok(mut list) = cell.try_borrow_mut() {
+                    list.push(wparam.0 as i32);
+                }
+            });
             LRESULT(0)
         }
         WM_QUERYENDSESSION => {
@@ -234,6 +241,9 @@ unsafe extern "system" fn daemon_wnd_proc(
                 ENDSESSION_FLAG.store(true, Ordering::Release);
                 restore_all_taskbars();
                 restore_static_wallpaper_once();
+                if let Some(sentinel) = SENTINEL_PATH.get() {
+                    let _ = std::fs::remove_file(sentinel);
+                }
             }
             LRESULT(0)
         }
@@ -756,6 +766,7 @@ fn run_live_desktop(paths: AppPaths, pipe_name: &str, safe_mode: bool) -> Result
     // Event-driven full-Z-order occlusion engine (`SetWinEventHook`), Taskbar Styler,
     // 1 Hz System Metrics Collector, and Pure-Rust Taskbar Telemetry Widget.
     const ZORDER_HEAL_THROTTLE: Duration = Duration::from_millis(250);
+    const LOCATION_EVAL_THROTTLE: Duration = Duration::from_millis(150);
     let occlusion = OcclusionEngine::with_win_event_hooks();
     let mut taskbar_styler = TaskbarStyler::new();
     let mut sysmetrics = SystemMetricsCollector::new();
@@ -896,7 +907,10 @@ fn run_live_desktop(paths: AppPaths, pipe_name: &str, safe_mode: bool) -> Result
         was_widget_dragging = widget_dragging;
 
         let power_dirty = POWER_DIRTY_FLAG.swap(false, Ordering::AcqRel);
-        let win_event_dirty = occlusion.take_dirty();
+        let allow_location_eval =
+            now.saturating_duration_since(last_occlusion_eval) >= LOCATION_EVAL_THROTTLE;
+        let (urgent_win_event, loc_win_event) = occlusion.take_dirty_split(allow_location_eval);
+        let win_event_dirty = urgent_win_event || loc_win_event;
         let taskbar_settings_dirty = engine.take_taskbar_dirty();
         let mut desktop_widgets_dirty = engine.take_desktop_widgets_dirty();
         let taskbar_or_widget_active =
@@ -1033,35 +1047,40 @@ fn run_live_desktop(paths: AppPaths, pipe_name: &str, safe_mode: bool) -> Result
                 &last_windows,
                 &power_snapshot,
                 last_quns,
-                taskbar_force_reapply || metrics_tick_due,
+                taskbar_force_reapply,
             );
 
-            let primary_mon = monitors
-                .iter()
-                .find(|m| m.is_primary)
-                .or_else(|| monitors.first());
-            let primary_rect = primary_mon.map(PhysicalRect::from);
-            let primary_fullscreen = primary_mon
-                .map(|m| evaluate_monitor_window_flags(m, &last_windows, last_quns).0)
-                .unwrap_or(false);
+            if widget_settings.enabled || taskbar_widget.is_visible() {
+                let primary_mon = monitors
+                    .iter()
+                    .find(|m| m.is_primary)
+                    .or_else(|| monitors.first());
+                let primary_rect = primary_mon.map(PhysicalRect::from);
+                let primary_fullscreen = primary_mon
+                    .map(|m| evaluate_monitor_window_flags(m, &last_windows, last_quns).0)
+                    .unwrap_or(false);
 
-            let metrics_snap = sysmetrics.last_snapshot();
-            let tel_snap = engine.build_telemetry(now);
-            taskbar_widget.update(
-                &widget_settings,
-                &metrics_snap,
-                &tel_snap,
-                primary_rect,
-                primary_fullscreen,
-                last_quns,
-                &power_snapshot,
-            );
-            if win_event_dirty || taskbar_force_reapply {
-                taskbar_widget.reassert_topmost();
+                let metrics_snap = sysmetrics.last_snapshot();
+                let tel_snap = engine.build_telemetry(now);
+                taskbar_widget.update(
+                    &widget_settings,
+                    &metrics_snap,
+                    &tel_snap,
+                    primary_rect,
+                    primary_fullscreen,
+                    last_quns,
+                    &power_snapshot,
+                );
+                if win_event_dirty || taskbar_force_reapply {
+                    taskbar_widget.reassert_topmost();
+                }
+
+                runtime_status.widget_visible = taskbar_widget.is_visible();
+                runtime_status.widget_hidden_reason = taskbar_widget.hidden_reason();
+            } else {
+                runtime_status.widget_visible = false;
+                runtime_status.widget_hidden_reason = Some("disabled".to_string());
             }
-
-            runtime_status.widget_visible = taskbar_widget.is_visible();
-            runtime_status.widget_hidden_reason = taskbar_widget.hidden_reason();
             engine.set_taskbar_status(runtime_status);
         }
 
@@ -1299,6 +1318,7 @@ fn main() -> ExitCode {
 
     init_logging(&paths);
     let _ = CRASH_LOG_PATH.set(paths.logs_dir().join("crash.log"));
+    let _ = SENTINEL_PATH.set(paths.base_dir().join("daemon.sentinel"));
     set_process_app_user_model_id(APP_USER_MODEL_ID);
 
     // Check dirty-exit sentinel on live startup (restores stock taskbar if previous run crashed).

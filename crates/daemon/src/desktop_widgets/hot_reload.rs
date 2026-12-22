@@ -39,7 +39,14 @@ impl WidgetPackageHotReloader {
 
         let watcher_res = RecommendedWatcher::new(
             move |res: notify::Result<Event>| {
-                if let Ok(event) = res {
+                if let Ok(event) = res
+                    && matches!(
+                        event.kind,
+                        notify::EventKind::Create(_)
+                            | notify::EventKind::Modify(_)
+                            | notify::EventKind::Remove(_)
+                    )
+                {
                     for p in event.paths {
                         let _ = tx.send(p);
                     }

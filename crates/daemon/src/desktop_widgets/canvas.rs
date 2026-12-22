@@ -212,6 +212,7 @@ pub struct DesktopD2dCanvas {
     pub fmt_mono_11: IDWriteTextFormat,
     pub fmt_poster_74: IDWriteTextFormat,
     pub fmt_poster_56: IDWriteTextFormat,
+    #[allow(dead_code)]
     pub fmt_poster_20: IDWriteTextFormat,
     pub fmt_script_26: IDWriteTextFormat,
     pub fmt_wide_22: IDWriteTextFormat,

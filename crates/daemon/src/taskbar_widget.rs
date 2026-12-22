@@ -606,7 +606,9 @@ unsafe extern "system" fn taskbar_widget_wnd_proc(
             let x = (lparam.0 & 0xFFFF) as i16 as i32;
             let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
             let need_track = WIDGET_SHARED.with(|cell| {
-                let mut st = cell.borrow_mut();
+                let Ok(mut st) = cell.try_borrow_mut() else {
+                    return false;
+                };
                 let new_hovered = st.zones.iter().position(|z| z.contains(x, y));
                 if !st.mouse_inside || st.hovered_idx != new_hovered {
                     st.mouse_inside = true;
@@ -635,7 +637,9 @@ unsafe extern "system" fn taskbar_widget_wnd_proc(
         }
         WM_MOUSELEAVE => {
             WIDGET_SHARED.with(|cell| {
-                let mut st = cell.borrow_mut();
+                let Ok(mut st) = cell.try_borrow_mut() else {
+                    return;
+                };
                 st.mouse_inside = false;
                 st.tracking_leave = false;
                 st.hovered_idx = None;
@@ -647,7 +651,9 @@ unsafe extern "system" fn taskbar_widget_wnd_proc(
             let x = (lparam.0 & 0xFFFF) as i16 as i32;
             let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
             WIDGET_SHARED.with(|cell| {
-                let mut st = cell.borrow_mut();
+                let Ok(mut st) = cell.try_borrow_mut() else {
+                    return;
+                };
                 if let Some(action) = hit_test_zones(&st.zones, x, y) {
                     st.pending_actions.push_back(action);
                 }
@@ -898,11 +904,11 @@ fn rgba_f(r: u8, g: u8, b: u8, a: f32) -> D2D1_COLOR_F {
 
 fn metric_threshold_color_f(ratio: f32) -> D2D1_COLOR_F {
     if ratio > 0.90 {
-        rgba_f(255, 113, 108, 1.0) // #FF716C Coral (>90%)
+        rgba_f(248, 113, 113, 1.0) // #F87171 Soft Coral (>90%)
     } else if ratio > 0.75 {
-        rgba_f(251, 191, 36, 1.0) // #FBBF24 Amber (>75%)
+        rgba_f(245, 185, 76, 1.0) // #F5B94C Soft Amber (>75%)
     } else {
-        rgba_f(123, 208, 255, 1.0) // #7BD0FF Ice Cyan
+        rgba_f(147, 186, 252, 1.0) // #93BAFC Calm Soft Sapphire
     }
 }
 
@@ -1334,13 +1340,13 @@ impl D2dWidgetRenderer {
                 if let Ok(bg_grad) = self.create_vertical_gradient(
                     0.0,
                     h_dip,
-                    rgba_f(10, 14, 23, bg_alpha),
-                    rgba_f(17, 24, 39, (bg_alpha * 0.96).min(1.0)),
+                    rgba_f(20, 22, 27, bg_alpha),
+                    rgba_f(25, 28, 34, (bg_alpha * 0.96).min(1.0)),
                 ) {
                     self.dc_rt.FillRoundedRectangle(&outer_rr, &bg_grad);
                 }
 
-                // Subtle inner top shimmer sheen
+                // Subtle inner top specular glass highlight
                 let inner_rr = D2D1_ROUNDED_RECT {
                     rect: D2D_RECT_F {
                         left: 1.5,
@@ -1354,18 +1360,18 @@ impl D2dWidgetRenderer {
                 if let Ok(shimmer) = self.create_vertical_gradient(
                     1.0,
                     h_dip * 0.45,
-                    rgba_f(140, 231, 255, 0.14),
-                    rgba_f(140, 231, 255, 0.0),
+                    rgba_f(255, 255, 255, 0.09),
+                    rgba_f(255, 255, 255, 0.0),
                 ) {
                     self.dc_rt
                         .DrawRoundedRectangle(&inner_rr, &shimmer, 1.0, None);
                 }
 
-                // Crisp 1px outer Fluent border (highlights Ice Cyan on hover)
+                // Crisp 1px outer Fluent border (highlights Soft Sapphire on hover)
                 let border_col = if mouse_inside {
-                    rgba_f(45, 183, 242, 0.85) // #2DB7F2 hover
+                    rgba_f(91, 138, 240, 0.78) // #5B8AF0 Soft Sapphire hover
                 } else {
-                    rgba_f(140, 231, 255, 0.20)
+                    rgba_f(255, 255, 255, 0.12)
                 };
                 if let Ok(border_brush) = self.dc_rt.CreateSolidColorBrush(&border_col, None) {
                     self.dc_rt

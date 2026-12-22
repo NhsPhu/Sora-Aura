@@ -535,6 +535,12 @@ pub fn show_monitors_view(
                                         );
                                     }
                                 });
+                                let short_key = if m.monitor_key.chars().count() > 34 {
+                                    let head: String = m.monitor_key.chars().take(31).collect();
+                                    format!("{head}…")
+                                } else {
+                                    m.monitor_key.clone()
+                                };
                                 ui.label(
                                     RichText::new(format!(
                                         "{}x{} @ {}Hz · Pos ({}, {}) · DPI {}% · Key: {}",
@@ -544,12 +550,13 @@ pub fn show_monitors_view(
                                         m.x,
                                         m.y,
                                         (m.dpi_scale * 100.0).round() as u32,
-                                        m.monitor_key
+                                        short_key
                                     ))
                                     .monospace()
                                     .size(12.0)
                                     .color(p.text_muted),
-                                );
+                                )
+                                .on_hover_text(&m.monitor_key);
                                 let assigned_title = assignments
                                     .get(&m.monitor_key)
                                     .and_then(|a| a.wallpaper_id.as_deref())

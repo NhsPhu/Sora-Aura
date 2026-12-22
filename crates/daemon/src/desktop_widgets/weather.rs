@@ -478,54 +478,56 @@ fn render_editorial_weather(
         return zones;
     };
 
-    // 1. Giant translucent `74dp` temperature numeral backdrop (`28°`)
+    // 1. Clean refined editorial temperature numeral on the left (zero text overlap!)
     let temp_num = match cfg.unit {
         TemperatureUnit::Celsius => format!("{:.0}°", snap.temp_c.round()),
         TemperatureUnit::Fahrenheit => format!("{:.0}°", celsius_to_fahrenheit(snap.temp_c).round()),
     };
-    if minimal {
-        canvas.draw_text_str(
-            &canvas.fmt_poster_74,
-            &temp_num,
-            pad + 1.5,
-            5.5,
-            inner_w - 28.0,
-            82.0,
-            TextAlign::Leading,
-            false,
-            rgba_f(6, 10, 20, 0.44),
-            false,
-        );
-    }
     canvas.draw_text_str(
-        &canvas.fmt_poster_74,
+        &canvas.fmt_hero_40,
         &temp_num,
         pad,
-        3.0,
-        inner_w - 28.0,
-        82.0,
+        16.0,
+        86.0,
+        52.0,
         TextAlign::Leading,
         false,
-        rgba_f(236, 244, 255, if minimal { 0.44 } else { 0.36 }),
-        false,
+        COL_TEXT_PRIMARY,
+        true,
     );
 
-    // 2. Crisp vector weather icon anchored top-right
-    canvas.draw_weather_icon(w_dip - pad - 24.0, 34.0, 34.0, snap.icon);
+    // Subtle vertical hairline separating temperature from city/condition
+    let sep_x = pad + 88.0;
+    if let Ok(sep_brush) = canvas.solid_brush(with_alpha(palette.secondary, 0.28)) {
+        unsafe {
+            canvas.dc_rt.DrawLine(
+                windows_numerics::Vector2::new(sep_x, 20.0),
+                windows_numerics::Vector2::new(sep_x, 68.0),
+                &sep_brush,
+                1.0,
+                None,
+            );
+        }
+    }
 
-    // 3. Overlapping uppercase city badge + luminous condition text right across the numeral
+    // 2. Crisp vector weather icon anchored top-right
+    canvas.draw_weather_icon(w_dip - pad - 20.0, 36.0, 30.0, snap.icon);
+
+    // 3. Cleanly stacked city & condition to the right of the hairline
     let city = if snap.city_name.trim().is_empty() {
         cfg.city_name.as_str()
     } else {
         snap.city_name.as_str()
     };
+    let right_x = sep_x + 10.0;
+    let right_w = (w_dip - right_x - pad - 38.0).max(56.0);
     let city_badge = city.to_uppercase();
     canvas.draw_text_str(
         &canvas.fmt_label_9_5,
         &city_badge,
-        pad + 2.0,
-        24.0,
-        inner_w - 56.0,
+        right_x,
+        22.0,
+        right_w,
         14.0,
         TextAlign::Leading,
         true,
@@ -534,17 +536,16 @@ fn render_editorial_weather(
     );
 
     let cond_upper = snap.condition_label.to_uppercase();
-    canvas.draw_glow_text_str(
-        &canvas.fmt_title_15,
+    canvas.draw_text_str(
+        &canvas.fmt_body_12,
         &cond_upper,
-        pad + 2.0,
-        42.0,
-        inner_w - 48.0,
-        22.0,
+        right_x,
+        40.0,
+        right_w,
+        20.0,
         TextAlign::Leading,
         true,
-        rgba_f(255, 255, 255, 1.0),
-        palette.primary,
+        COL_TEXT_PRIMARY,
         true,
     );
 

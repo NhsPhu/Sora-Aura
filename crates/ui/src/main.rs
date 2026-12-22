@@ -1,11 +1,12 @@
 //! Ephemeral Pure-Rust Sora Aura Desktop UI (`SoraAura.exe`).
 //!
 //! Configured with `eframe 0.38.0` (`App::ui`) + optimized `wgpu 30.0` DX12-only
-//! (`wgpu_no_default_features`, `PowerPreference::LowPower`, `MemoryHints::MemoryUsage`,
-//! `PresentMode::Fifo`) so opening Sora Aura stays on the integrated GPU without waking discrete
-//! laptop GPUs, renders cleanly for Win32/DWM/UIA capture, minimizes DX12 heap allocation, and
-//! exits cleanly with `std::process::exit(0)` on window close to guarantee **0.0 MB RAM / 0.0 MB
-//! VRAM** when closed to the system tray.
+//! (`wgpu_no_default_features`, `PowerPreference::None` = DXGI `EnumAdapters1(0)` primary
+//! desktop-compositing GPU, `MemoryHints::MemoryUsage`, `PresentMode::Fifo`) so Sora Aura always
+//! runs on the active DWM display adapter (keeping dGPUs asleep on Hybrid/Optimus laptops while
+//! avoiding unconnected secondary iGPU wakeups & cross-adapter copies on MUX laptops/desktops),
+//! minimizes DX12 heap allocation, and exits cleanly with `std::process::exit(0)` on window close
+//! to guarantee **0.0 MB RAM / 0.0 MB VRAM** when closed to the system tray.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -101,7 +102,11 @@ fn main() {
     let min_h = studio.tokens.layout.window_min.height;
 
     let mut wgpu_setup = WgpuSetupCreateNew::without_display_handle();
-    wgpu_setup.power_preference = wgpu::PowerPreference::LowPower;
+    // Use `PowerPreference::None` so `wgpu` preserves DXGI `EnumAdapters1(0)` (the adapter
+    // actively driving the primary desktop output). On Hybrid/Optimus laptops this keeps the
+    // discrete GPU asleep; on MUX laptops and desktops with unconnected CPU iGPUs it avoids
+    // waking the secondary iGPU (`amdxc64.dll` spin + dual-driver RAM + cross-adapter copies).
+    wgpu_setup.power_preference = wgpu::PowerPreference::None;
     wgpu_setup.instance_descriptor.backends = wgpu::Backends::DX12;
     wgpu_setup.instance_descriptor.flags = wgpu::InstanceFlags::empty();
     wgpu_setup.instance_descriptor.backend_options.dx12.shader_compiler =

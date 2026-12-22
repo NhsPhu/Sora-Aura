@@ -1320,6 +1320,7 @@ fn taskbar_tap_client_command_formatting_and_clsid_contract() {
     assert_eq!(TAP_DLL_FILENAME, "sora_taskbar_tap.dll");
     assert!(crate::is_tested_tap_windows_build(22621));
     assert!(crate::is_tested_tap_windows_build(26300));
+    assert!(crate::is_tested_tap_windows_build(27999));
     assert!(!crate::is_tested_tap_windows_build(19045));
     assert!(!crate::is_tested_tap_windows_build(29000));
     assert!(crate::verify_tap_hello_version("HELLO 1.0.0\n", "1.0.0"));
@@ -1343,16 +1344,40 @@ fn taskbar_tap_client_command_formatting_and_clsid_contract() {
 
 #[test]
 fn desktop_widget_window_class_is_ignored_by_occlusion() {
-    use crate::occlusion::is_ignored_shell_class;
+    use crate::occlusion::{is_ignored_shell_class, is_ignored_shell_host_process};
+    use crate::taskbar::evaluate_monitor_window_flags;
 
     assert!(is_ignored_shell_class("SoraAuraDesktopWidget"));
     assert!(is_ignored_shell_class("SoraAuraTaskbarWidget"));
     assert!(is_ignored_shell_class("SoraAuraRenderSurface"));
     assert!(is_ignored_shell_class("SoraAuraTrayMenu"));
+    assert!(is_ignored_shell_class("NotifyIconOverflowWindow"));
+    assert!(is_ignored_shell_class("TopLevelWindowForOverflowXamlIsland"));
+    assert!(is_ignored_shell_class("XamlExplorerHostIslandWindow"));
+    assert!(is_ignored_shell_class("ControlCenterWindow"));
     assert!(is_ignored_shell_class("RweDesktopWidget"));
     assert!(is_ignored_shell_class("RweTaskbarWidgetOverlay"));
     assert!(is_ignored_shell_class("RweDesktopRenderSurface"));
     assert!(!is_ignored_shell_class("Chrome_WidgetWin_1"));
+    assert!(!is_ignored_shell_class("CabinetWClass"));
+
+    assert!(is_ignored_shell_host_process("TextInputHost.exe"));
+    assert!(is_ignored_shell_host_process("ShellExperienceHost.exe"));
+    assert!(is_ignored_shell_host_process("StartMenuExperienceHost.exe"));
+    assert!(!is_ignored_shell_host_process("explorer.exe"));
+
+    // QUNS_BUSY must NOT falsely trigger fullscreen taskbar fallback without a >= 98% window.
+    let primary = make_monitor("\\\\.\\DISPLAY1", 0, 0, 1920, 1080, 48, true);
+    let (fs_busy, max_busy) =
+        evaluate_monitor_window_flags(&primary, &[], crate::UserNotificationState::Busy);
+    assert!(!fs_busy);
+    assert!(!max_busy);
+    let (fs_d3d, _) = evaluate_monitor_window_flags(
+        &primary,
+        &[],
+        crate::UserNotificationState::RunningD3dFullScreen,
+    );
+    assert!(fs_d3d);
 }
 
 #[test]

@@ -120,83 +120,82 @@ pub fn render_editorial_poster(
     let body_x = 46.0;
     let body_w = (w_dip - body_x - 14.0).max(120.0);
 
-    // 3. Giant 74dp heavy day numeral (`03`, `28`, `30`) in rich editorial accent/frost contrast
+    // 3. Clean Swiss-Editorial day numeral positioned above a delicate hairline divider (zero overlap!)
     let day_num = format!("{:02}", now.day());
-    let giant_col = blend_color(
-        rgba_f(228, 238, 255, 1.0),
-        palette.secondary,
-        0.38,
-        if minimal { 0.52 } else { 0.44 },
-    );
-    // Soft dark backing shadow so the giant numeral reads cleanly over light AND dark wallpapers
     canvas.draw_text_str(
-        &canvas.fmt_poster_74,
-        &day_num,
-        body_x + 1.5,
-        8.5,
-        body_w,
-        86.0,
-        TextAlign::Center,
-        false,
-        rgba_f(6, 10, 20, if minimal { 0.54 } else { 0.42 }),
-        false,
-    );
-    canvas.draw_text_str(
-        &canvas.fmt_poster_74,
+        &canvas.fmt_hero_40,
         &day_num,
         body_x,
-        6.0,
+        10.0,
         body_w,
-        86.0,
-        TextAlign::Center,
-        false,
-        giant_col,
-        false,
-    );
-
-    // 4. Crisp pure-white uppercase MONTH overlapping horizontally across the center of the numeral
-    let month_upper = now.format("%B").to_string().to_uppercase();
-    canvas.draw_glow_text_str(
-        &canvas.fmt_poster_20,
-        &month_upper,
-        body_x,
-        40.0,
-        body_w,
-        28.0,
-        TextAlign::Center,
-        true,
-        rgba_f(255, 255, 255, 1.0),
-        palette.primary,
-        true,
-    );
-
-    // 5. Crisp tabular time directly beneath the overlapping month name
-    let time_str = format_clock_time(&now, cfg);
-    canvas.draw_text_str(
-        &canvas.fmt_body_12,
-        &time_str,
-        body_x,
-        86.0,
-        body_w,
-        18.0,
+        48.0,
         TextAlign::Center,
         false,
         COL_TEXT_PRIMARY,
         true,
     );
 
-    // 6. Subtle year & hairline editorial footer
+    // Subtle horizontal editorial divider
+    let rule_y = 63.0;
+    if let Ok(rule_grad) = canvas.horizontal_gradient(
+        body_x + body_w * 0.20,
+        body_x + body_w * 0.80,
+        with_alpha(palette.primary, 0.25),
+        with_alpha(palette.secondary, 0.72),
+    ) {
+        unsafe {
+            canvas.dc_rt.DrawLine(
+                Vector2::new(body_x + body_w * 0.20, rule_y),
+                Vector2::new(body_x + body_w * 0.80, rule_y),
+                &rule_grad,
+                1.0,
+                Some(&canvas.round_stroke),
+            );
+        }
+    }
+
+    // 4. Crisp spaced uppercase MONTH cleanly below the divider
+    let month_upper = space_letters(&now.format("%B").to_string().to_uppercase(), " ");
+    canvas.draw_text_str(
+        &canvas.fmt_body_12,
+        &month_upper,
+        body_x,
+        70.0,
+        body_w,
+        18.0,
+        TextAlign::Center,
+        true,
+        palette.secondary,
+        true,
+    );
+
+    // 5. Crisp tabular time directly beneath the month name
+    let time_str = format_clock_time(&now, cfg);
+    canvas.draw_text_str(
+        &canvas.fmt_title_15,
+        &time_str,
+        body_x,
+        90.0,
+        body_w,
+        20.0,
+        TextAlign::Center,
+        false,
+        COL_TEXT_PRIMARY,
+        true,
+    );
+
+    // 6. Subtle year editorial footer
     let year_str = format!("·  {}  ·", now.year());
     canvas.draw_text_str(
         &canvas.fmt_label_9_5,
         &year_str,
         body_x,
-        106.0,
+        112.0,
         body_w,
-        15.0,
+        14.0,
         TextAlign::Center,
         false,
-        with_alpha(palette.secondary, 0.88),
+        with_alpha(COL_TEXT_MUTED, 0.90),
         minimal,
     );
 }

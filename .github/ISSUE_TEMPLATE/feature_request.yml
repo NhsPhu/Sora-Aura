@@ -1,0 +1,19 @@
+name: Đề xuất tính năng / Feature Request
+description: Đề xuất cải tiến giao diện, tính năng mới hoặc mẫu tiện ích .soraw / Suggest an enhancement or widget idea
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Nhu cầu hoặc vấn đề cần giải quyết / Problem or Use Case
+      placeholder: "Mô tả ngắn gọn tình huống sử dụng thực tế của bạn..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Giải pháp mong muốn / Proposed Solution
+      placeholder: "Mô tả cách tính năng hoạt động, vẫn đảm bảo nhẹ RAM/CPU và mặc định offline..."
+    validations:
+      required: true

@@ -2523,11 +2523,16 @@ impl eframe::App for StudioApp {
         self.thumbs.poll_uploads(ctx);
         self.flush_debounced_sliders();
 
-        // Fast 2 Hz telemetry poll ONLY on Performance view, 1 Hz everywhere else
+        // Fast 2 Hz telemetry poll ONLY on Performance view, 1 Hz everywhere else;
+        // wake on host system_metrics (CPU/Network/Battery) ONLY on Taskbar & Widgets views.
         self.ipc.set_fast_telemetry(
             self.nav == NavSection::Performance,
             self.studio.tokens.motion.telemetry_poll_ms,
         );
+        self.ipc.set_watch_system_metrics(matches!(
+            self.nav,
+            NavSection::Taskbar | NavSection::Widgets
+        ));
 
         // Single bounded reconnect wakeup after auto-spawning sibling SoraAuraDaemon.exe
         if let Some(due) = self.auto_reconnect_at {
@@ -2667,19 +2672,22 @@ impl eframe::App for StudioApp {
                 self.render_telemetry_strip(ui, &mut actions);
             });
 
-        // 2. Top Toolbar (48px, Deep Section #0F131D)
-        Panel::top("top_toolbar")
-            .exact_size(self.studio.tokens.layout.toolbar_height)
-            .resizable(false)
-            .frame(
-                Frame::new()
-                    .fill(p.surface_section)
-                    .stroke(Stroke::new(self.studio.hairline(), p.border))
-                    .inner_margin(Margin::symmetric(12, 8)),
-            )
-            .show(ui, |ui| {
-                self.render_top_toolbar(ui, &mut actions);
-            });
+        // 2. Contextual Library Top Toolbar (48px) — shown only in Library view so other
+        //    tabs (Monitors, Performance, Taskbar, Widgets, Playlists, Settings) stay calm & uncluttered.
+        if self.nav == NavSection::Library {
+            Panel::top("top_toolbar")
+                .exact_size(self.studio.tokens.layout.toolbar_height)
+                .resizable(false)
+                .frame(
+                    Frame::new()
+                        .fill(p.surface_section)
+                        .stroke(Stroke::new(self.studio.hairline(), p.border))
+                        .inner_margin(Margin::symmetric(12, 8)),
+                )
+                .show(ui, |ui| {
+                    self.render_top_toolbar(ui, &mut actions);
+                });
+        }
 
         // 3. Non-blocking Offline / Attachment Recovery Inline Banner
         let has_monitor_error = self

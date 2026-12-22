@@ -26,10 +26,10 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND,
-    EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MOVESIZEEND, GWL_EXSTYLE, GetClassNameW,
-    GetForegroundWindow, GetLayeredWindowAttributes, GetWindowLongPtrW, GetWindowRect,
-    GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, LWA_ALPHA,
-    OBJID_WINDOW, WINEVENT_OUTOFCONTEXT, WS_EX_LAYERED, WS_EX_TOOLWINDOW,
+    EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MOVESIZEEND, GA_ROOT, GWL_EXSTYLE, GetAncestor,
+    GetClassNameW, GetForegroundWindow, GetLayeredWindowAttributes, GetWindowLongPtrW,
+    GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed,
+    LWA_ALPHA, OBJID_WINDOW, WINEVENT_OUTOFCONTEXT, WS_EX_LAYERED, WS_EX_TOOLWINDOW,
 };
 use windows::Win32::UI::WindowsAndMessaging::EnumWindows;
 use windows_core::{BOOL, PWSTR};
@@ -729,7 +729,8 @@ unsafe extern "system" fn sample_window_proc(hwnd: HWND, lparam: LPARAM) -> BOOL
 
         let width = (raw_rect.right - raw_rect.left).max(0) as u32;
         let height = (raw_rect.bottom - raw_rect.top).max(0) as u32;
-        if width == 0 || height == 0 {
+        // Skip zero-area and tiny hidden parking/tooltip helper windows (e.g. 14x14 Winit target, 22x22 tray tooltips).
+        if width < 64 || height < 64 {
             return BOOL(1);
         }
 
@@ -745,7 +746,7 @@ unsafe extern "system" fn sample_window_proc(hwnd: HWND, lparam: LPARAM) -> BOOL
         let process_name = query_process_basename(pid);
         if process_name
             .as_deref()
-            .is_some_and(is_ignored_process_name)
+            .is_some_and(|p| is_ignored_process_name(p) || is_ignored_shell_host_process(p))
         {
             return BOOL(1);
         }
@@ -782,6 +783,13 @@ pub fn is_ignored_shell_class(class_name: &str) -> bool {
             | "WorkerW"
             | "Shell_TrayWnd"
             | "Shell_SecondaryTrayWnd"
+            | "NotifyIconOverflowWindow"
+            | "TopLevelWindowForOverflowXamlIsland"
+            | "XamlExplorerHostIslandWindow"
+            | "TaskListThumbnailWnd"
+            | "Shell_InputSwitchTopLevelWindow"
+            | "ControlCenterWindow"
+            | "Windows.UI.Composition.DesktopWindowContentBridge"
             | "SoraAuraRenderSurface"
             | "SoraAuraTaskbarWidget"
             | "SoraAuraDesktopWidget"
@@ -791,6 +799,17 @@ pub fn is_ignored_shell_class(class_name: &str) -> bool {
             | "RweTaskbarWidgetOverlay"
             | "RweDesktopWidget"
     )
+}
+
+/// Returns `true` for Windows 11 shell flyout / IME experience hosts whose full-screen
+/// transparent `CoreWindow` containers should never trigger user-app occlusion or taskbar rules.
+pub fn is_ignored_shell_host_process(process_name: &str) -> bool {
+    process_name.eq_ignore_ascii_case("startmenuexperiencehost.exe")
+        || process_name.eq_ignore_ascii_case("searchhost.exe")
+        || process_name.eq_ignore_ascii_case("searchapp.exe")
+        || process_name.eq_ignore_ascii_case("shellexperiencehost.exe")
+        || process_name.eq_ignore_ascii_case("textinputhost.exe")
+        || process_name.eq_ignore_ascii_case("lockapp.exe")
 }
 
 /// Returns `true` for Sora Aura's own executables (`SoraAura.exe` / `SoraAuraDaemon.exe`
@@ -926,6 +945,7 @@ pub fn summarize_running_processes(
 // ============================================================================
 
 static WINEVENT_DIRTY: AtomicBool = AtomicBool::new(true);
+static WINEVENT_LOCATION_DIRTY: AtomicBool = AtomicBool::new(false);
 static SELF_PID: OnceLock<u32> = OnceLock::new();
 
 /// Returns `true` when `EVENT_OBJECT_LOCATIONCHANGE` for `class_name` is desktop shell or
@@ -955,8 +975,16 @@ unsafe extern "system" fn win_event_callback(
     if hwnd.0.is_null() {
         return;
     }
-    if event == EVENT_OBJECT_LOCATIONCHANGE && id_object != OBJID_WINDOW.0 {
-        return;
+    if event == EVENT_OBJECT_LOCATIONCHANGE {
+        if id_object != OBJID_WINDOW.0 {
+            return;
+        }
+        // Ignore child subwindows (Chromium/Electron compositor sub-surfaces, scrollbars, controls)
+        // because occlusion & taskbar rules only inspect root top-level windows.
+        let root = unsafe { GetAncestor(hwnd, GA_ROOT) };
+        if !root.0.is_null() && root != hwnd {
+            return;
+        }
     }
 
     // Ignore events originating from our own daemon PID (e.g. `SetWindowPos` on
@@ -970,13 +998,15 @@ unsafe extern "system" fn win_event_callback(
         return;
     }
 
-    // Ignore `WorkerW` / `Progman` location-change spam (including our own `HWND_BOTTOM` push),
-    // while preserving `EVENT_SYSTEM_FOREGROUND` on `Progman`/`WorkerW` so `Win+D` still heals.
+    // Ignore `WorkerW` / `Progman` / shell helper location-change spam, while preserving
+    // `EVENT_SYSTEM_FOREGROUND` on `Progman`/`WorkerW` so `Win+D` still heals immediately.
     if event == EVENT_OBJECT_LOCATIONCHANGE {
         let class_name = read_window_class(hwnd);
-        if should_ignore_win_event_location_change(&class_name) {
+        if should_ignore_win_event_location_change(&class_name) || is_ignored_shell_class(&class_name) {
             return;
         }
+        WINEVENT_LOCATION_DIRTY.store(true, Ordering::Release);
+        return;
     }
 
     WINEVENT_DIRTY.store(true, Ordering::Release);
@@ -1021,9 +1051,23 @@ impl WinEventHookGuard {
         Self { hooks }
     }
 
-    /// Returns `true` (and clears the flag) if any subscribed desktop window event occurred.
+    /// Returns `true` (and clears both flags) if any subscribed desktop window event occurred.
     pub fn take_dirty(&self) -> bool {
-        WINEVENT_DIRTY.swap(false, Ordering::AcqRel)
+        let urgent = WINEVENT_DIRTY.swap(false, Ordering::AcqRel);
+        let loc = WINEVENT_LOCATION_DIRTY.swap(false, Ordering::AcqRel);
+        urgent || loc
+    }
+
+    /// Returns `(urgent_dirty, location_only_dirty)` without clearing `location_only_dirty`
+    /// unless `consume_location` is `true` (allows throttling continuous move/animation bursts).
+    pub fn take_dirty_split(&self, consume_location: bool) -> (bool, bool) {
+        let urgent = WINEVENT_DIRTY.swap(false, Ordering::AcqRel);
+        let loc = if urgent || consume_location {
+            WINEVENT_LOCATION_DIRTY.swap(false, Ordering::AcqRel)
+        } else {
+            false
+        };
+        (urgent, loc)
     }
 
     /// Manually marks occlusion state dirty (e.g. after settings or power change).
@@ -1073,6 +1117,16 @@ impl OcclusionEngine {
     /// are not installed).
     pub fn take_dirty(&self) -> bool {
         self.hooks.as_ref().map(|h| h.take_dirty()).unwrap_or(true)
+    }
+
+    /// Returns `(urgent_dirty, location_dirty)` allowing the daemon loop to evaluate foreground,
+    /// maximize, and minimize transitions immediately (`0 ms`) while throttling continuous
+    /// `EVENT_OBJECT_LOCATIONCHANGE` bursts.
+    pub fn take_dirty_split(&self, consume_location: bool) -> (bool, bool) {
+        self.hooks
+            .as_ref()
+            .map(|h| h.take_dirty_split(consume_location))
+            .unwrap_or((true, false))
     }
 
     /// Samples live desktop windows & user notification state and evaluates per-monitor decisions.

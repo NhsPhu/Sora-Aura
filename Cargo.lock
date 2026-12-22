@@ -2969,7 +2969,7 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "rwe-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "blake3",
  "chrono",
@@ -2987,7 +2987,7 @@ dependencies = [
 
 [[package]]
 name = "rwe-renderer"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "bytemuck",
  "gif",
@@ -3010,7 +3010,7 @@ dependencies = [
 
 [[package]]
 name = "rwe-taskbar-tap"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "windows 0.101.0",
  "windows-core 0.101.0",
@@ -3018,7 +3018,7 @@ dependencies = [
 
 [[package]]
 name = "rwe-win-desktop"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "image",
  "rustfft",
@@ -3716,7 +3716,7 @@ dependencies = [
 
 [[package]]
 name = "wallpaper-cli"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "rwe-core",
  "serde_json",
@@ -3725,7 +3725,7 @@ dependencies = [
 
 [[package]]
 name = "wallpaper-daemon"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "image",
@@ -3746,7 +3746,7 @@ dependencies = [
 
 [[package]]
 name = "wallpaper-ui"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "eframe",
